@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le lever</title>
+<meta name="claude:search" content="Une page d'accueil où l'on choisit sa langue et la langue à apprendre, puis une scène de chambre dessinée et cliquable pour apprendre le vocabulaire du réveil, avec la traduction dans une autre langue. On clique sur le lit, le réveil, les rideaux ou l'armoire pour voir le mot dans les deux langues et l'écouter, et on suit des séquences de gestes comme se lever ou mettre ses chaussettes. Chaque objet s'ouvre sur son contenu, comme l'armoire et ses vêtements, et on peut y ajouter ses propres mots. Dans l'esprit d'un jeu point-and-click et d'un imagier bilingue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7ef,#0f1630);--ink:light-dark(#1b2240,#eef0fa);--band:#23356e;--card:light-dark(#ffffff,#1a2348);--line:light-dark(#ecdccb,#2c376a);--acc:#ff7a59;--soft:light-dark(#ffe7dc,#3a2a3a);--mute:light-dark(#5d6380,#b5bad6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,select{font:inherit;min-height:44px;border-radius:12px;cursor:pointer}
+button:focus-visible,select:focus-visible,.obj:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 18px}
+.top{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
+#t1{font-size:clamp(34px,6vw,52px)}
+#t2{font-family:Fredoka,sans-serif;font-weight:500;font-size:clamp(20px,3vw,26px);color:#ffc7b6;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl{align-items:flex-end}
+.dd{position:relative;display:flex;flex-direction:column;gap:4px}
+.ddlab{font-size:13px;color:#d6dcf5;line-height:1.2}
+.ddb{display:flex;align-items:center;gap:8px;font-weight:700}
+.ddb::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin:5px 0 0 2px}
+.ddl{position:absolute;top:100%;right:0;margin-top:6px;z-index:20;background:#fff;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:grid;gap:2px;min-width:170px}
+.ddl[hidden]{display:none}
+.ddl button{display:flex;align-items:center;gap:10px;background:#fff;color:#1b2240;border:0;padding:0 10px;text-align:start;font-weight:700}
+.ddl button:hover,.ddl button[aria-selected=true]{background:#ffe7dc}
+.ddl button:disabled{opacity:.35;cursor:default}
+.flag{width:28px;height:19px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.seg{display:flex;border:2px solid #7f8fc6;border-radius:12px;overflow:hidden}
+.ctl .seg button{border-radius:0;background:transparent;color:#fff;display:flex;align-items:center;gap:8px;font-weight:700}
+.ctl .seg button[aria-pressed=true]{background:#fff;color:#1b2240}
+.ctl button,.tabs button{padding-block:4px;line-height:1.2}
+.ctl select,.ctl button{background:#fff;color:#1b2240;border:0;padding:0 14px;font-size:16px}
+.ctl button.ghost{background:transparent;color:#fff;border:2px solid #7f8fc6}
+.tabs{max-width:1240px;margin:16px auto 0;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;background:#33478a;color:#fff;border:0;padding:0 16px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#1b0f0a}
+header,#home{--hb:light-dark(#a9bbe1,#2b3663);--hi:light-dark(#1f2a52,#dde2f3);--hm:light-dark(#3c4874,#b0b9da);--hs:light-dark(#9c3e2b,#f0a893);--cb:light-dark(#eef2fa,#36416f);--cd:light-dark(#8599c8,#56629a);--tb:light-dark(#cbd6f0,#3c4878);background:var(--hb);color:var(--hi)}
+#t2{color:var(--hs)}
+.ddlab{color:var(--hm)}
+.ctl .ddb,.ctl button.ghost{background:var(--cb);color:var(--hi);border:1px solid var(--cd)}
+.ddl{background:var(--cb);border:1px solid var(--cd);box-shadow:0 8px 24px rgba(30,40,80,.18)}
+.ddl button{background:transparent;color:var(--hi)}
+.ddl button:hover,.ddl button[aria-selected=true]{background:light-dark(#e6ecf8,#3a4570)}
+.seg{border:1px solid var(--cd);background:var(--cb)}
+.ctl .seg button{color:var(--hm)}
+.ctl .seg button[aria-pressed=true]{background:light-dark(#b9c8e8,#56629a);color:var(--hi)}
+.tabs button{background:var(--tb);color:var(--hi)}
+.tabs button[aria-pressed=true]{background:light-dark(#f2b3a0,#8a4a3c);color:light-dark(#3a1a10,#fbe4dc)}
+</style>
+<style>
+#home{min-height:100%;padding:clamp(28px,6vw,72px) max(4vw,16px) 48px}
+#home .in2{max-width:1240px;margin:auto}
+#tag{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(32px,5.6vw,56px);line-height:1.08;margin:0;max-width:22ch}
+#tag span{display:block}
+#tag span+span{color:var(--hs);margin-top:.25em}
+#home .ctl{justify-content:flex-start;margin-top:32px;gap:14px 22px}
+#home .ddl{left:0;right:auto}
+#enter{margin-top:28px;background:var(--acc);color:#1b0f0a;border:0;padding:8px 26px;font-size:20px;font-weight:800;line-height:1.2;min-height:56px}
+#enter .bi{font-size:14px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;margin-top:40px}
+.mod{display:block;width:100%;text-align:start;background:var(--cb);color:var(--hi);border:1px solid var(--cd);border-radius:16px;padding:0;overflow:hidden;min-height:0}
+.mod .pic{aspect-ratio:800/520;background:light-dark(#c3d0ee,#3a4675);display:grid;place-items:center;color:var(--hm);font-size:14px}
+.mod .pic svg{width:100%;height:100%;display:block;pointer-events:none}
+.mod .tx{padding:10px 14px 12px;font-weight:800}
+.mod .tx .bi{font-weight:400}
+.mod:disabled{cursor:default;opacity:.75}
+#app[hidden],#home[hidden]{display:none}
+</style>
+<section id="home">
+  <div class="in2">
+    <h1 id="tag"><span>Associe tes gestes du quotidien à ton vocabulaire</span><span>Associate your daily actions with your vocabulary</span></h1>
+    <div class="ctl">
+      <div class="dd"><span class="ddlab" id="ddal">Ma langue</span><button type="button" class="ddb" id="dda" data-dd="a" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddl" id="ddla" role="listbox" hidden></div></div>
+      <div class="dd"><span class="ddlab" id="ddtl">Langue à apprendre</span><button type="button" class="ddb" id="ddt" data-dd="tg" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddl" id="ddlt" role="listbox" hidden></div></div>
+    </div>
+    <button type="button" id="enter" data-enter="1">Entrer dans la chambre</button>
+    <div class="mods" id="mods"></div>
+  </div>
+</section>
+<div id="app" hidden>
+<header>
+  <div class="top">
+    <div><h1 id="t1">Le lever</h1><div id="t2">Getting up</div></div>
+    <div class="ctl">
+      <button id="homeb" class="ghost" type="button" data-home="1">Accueil</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="group" aria-label="Séquences"></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.scene{border-radius:18px;overflow:hidden;background:#f6dcc4;box-shadow:0 2px 0 var(--line)}
+.scene svg{display:block;width:100%;height:auto}
+.obj{cursor:pointer}
+.obj:hover>*:not(text),.obj.on>*:not(text){stroke:var(--acc);stroke-width:3}
+.lbl{font:700 15px Nunito,sans-serif;fill:#1b2240;stroke:#fff;stroke-width:4px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.nolab .lbl{display:none}
+.hint{font-size:14px;color:var(--mute);margin:8px 2px 0}
+aside{display:flex;flex-direction:column;gap:16px}
+.closable{position:relative;padding-top:46px}
+.wx{position:absolute;top:8px;right:8px;width:38px;height:38px;min-height:0;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;padding:0}
+.wx svg{width:18px;height:18px}
+.gone{display:none!important}
+#restore{position:fixed;right:16px;bottom:16px;z-index:6;width:56px;height:56px;min-height:0;border-radius:50%;background:var(--acc);color:#1b0f0a;border:0;display:none;place-items:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#restore svg{width:28px;height:28px}
+body.solo #restore{display:grid}
+body.solo header,body.solo .hint,body.solo aside{display:none}
+body.solo main{grid-template-columns:minmax(0,1fr);padding-bottom:16px}
+body.solo .scene{max-width:calc((100vh - 40px)*800/520);margin:auto;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.w1{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(26px,3.6vw,36px);line-height:1.1}
+.w2{font-family:Fredoka,sans-serif;font-weight:500;font-size:22px;color:var(--acc);margin-top:4px}
+.kind{font-size:14px;color:var(--mute);margin-bottom:6px}
+.say{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.say button,.chips button,.nav button{background:var(--soft);color:var(--ink);border:0;padding:0 14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.in{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.in button{width:100%;text-align:start;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:12px}
+.in small{display:block;color:var(--mute)}
+.exit{margin-top:14px;background:var(--acc);color:#1b0f0a;border:0;padding:0 18px;font-weight:800}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:14px;margin-bottom:6px;color:var(--mute)}
+.crumb button{min-height:32px;background:none;border:0;color:var(--acc);padding:0 4px;font-weight:800}
+h3{font-size:18px;margin-top:18px}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kids button{background:var(--soft);color:var(--ink);border:2px solid transparent;padding:3px 10px;min-height:36px;border-radius:10px;text-align:start;font-weight:700;font-size:15px;line-height:1.2}
+.kids.list{max-height:230px;overflow-y:auto;align-content:flex-start;padding:2px}
+.kids button[hidden]{display:none}
+#kf{width:100%;font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:8px;background:var(--bg);color:var(--ink)}
+.lh{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.flipb{display:flex;align-items:center;gap:6px;text-align:start}
+.flipb svg{width:20px;height:20px;flex:none}
+.flipb[aria-pressed=true]{background:var(--acc);color:#1b0f0a}
+.phead{display:flex;align-items:flex-start;gap:8px}.phead nav{flex:1}
+.xb{flex:none;background:var(--soft);color:var(--ink);border:0;padding:2px 12px;min-height:36px;font-weight:700;font-size:14px;line-height:1.15}
+.kids button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.kids button.mine{border:2px dashed var(--acc)}
+.kids button.box{border-color:var(--line)}
+form.add{display:grid;gap:8px;margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+form.add input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)}
+form.add button{background:var(--acc);color:#1b0f0a;border:0;padding:0 16px;font-weight:800}
+@media(max-width:520px){form.add{grid-template-columns:minmax(0,1fr)}}
+.phrase{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.p1{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(22px,3vw,28px);line-height:1.15}
+.p2{font-family:Fredoka,sans-serif;font-weight:500;font-size:20px;color:var(--acc);margin-top:4px}
+.phrase .say button{background:var(--card)}
+.bi{display:block;font-size:13px;font-weight:400;opacity:.78;line-height:1.25}
+button .bi{margin-top:1px}
+h3 .bi,h2 .bi{font-family:Nunito,sans-serif;font-size:14px}
+.note a{color:var(--acc)}
+.nextp{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:16px;background:var(--acc);color:#1b0f0a;border:0;border-radius:14px;padding:10px 18px;font-weight:800;font-size:17px;text-align:start;line-height:1.2}
+.nextp .arr{width:60px;height:30px;flex:none}
+.nextp.glow{box-shadow:0 0 0 5px light-dark(#ffd2c4,#6b3326)}
+.in li.play button{border-color:var(--acc);background:var(--soft)}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:start;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:8px 14px;font-weight:700}
+.opts button.ok{border-color:#2e9d5b;background:light-dark(#e3f6ea,#173a26)}
+.opts button.ko{border-color:#d64545;background:light-dark(#fde5e5,#3e1a1a)}
+.chk{display:grid;gap:6px;margin-top:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc);flex:none}
+.chk small{display:block;color:var(--mute)}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qbar button{background:var(--soft);color:var(--ink);border:0;padding:0 14px;font-weight:700}
+.qbar button.main{background:var(--acc);color:#1b0f0a}
+.score{font-family:Fredoka,sans-serif;font-size:clamp(30px,5vw,44px);font-weight:600;color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.del{margin-top:14px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px}
+@media(max-width:860px){main{padding-bottom:50vh}#panec{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;max-height:46vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 32px rgba(0,0,0,.28);border:2px solid var(--acc)}#pane .w1{font-size:24px}#pane .w2{font-size:19px}#pane .say{margin-top:10px}}
+</style>
+<main>
+  <div>
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 800 520" role="img" aria-label="Chambre : une personne en pyjama assise au bord du lit se frotte les yeux">
+        <defs>
+          <linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#f3d6bd"/><stop offset=".65" stop-color="#fbe6d2"/><stop offset="1" stop-color="#f1d2b7"/></linearGradient>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6e8"/><stop offset="1" stop-color="#ffc9a3"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfeefa"/><stop offset="1" stop-color="#a9c6df"/></linearGradient>
+        </defs>
+        <rect width="800" height="430" fill="url(#wall)"/>
+        <path d="M430 210 L610 210 L700 430 L340 430 Z" fill="#fff3e4" opacity=".55"/>
+        <rect y="430" width="800" height="90" fill="#c48a5c"/>
+        <path d="M0 455H800M0 485H800" stroke="#b07a4f" stroke-width="2"/>
+        <ellipse cx="420" cy="482" rx="130" ry="22" fill="#7da0c9"/>
+        <ellipse cx="505" cy="418" rx="200" ry="14" fill="#000" opacity=".12"/>
+
+        <g class="obj" data-k="armoire" tabindex="0" role="button">
+          <rect x="12" y="84" width="166" height="16" rx="3" fill="#8c5634"/>
+          <rect x="20" y="98" width="150" height="330" rx="4" fill="#a86d45"/>
+          <rect x="20" y="98" width="20" height="330" fill="#94603b"/>
+          <rect x="32" y="112" width="56" height="300" rx="4" fill="#b47a50"/>
+          <rect x="102" y="112" width="56" height="300" rx="4" fill="#b47a50"/>
+          <rect x="84" y="250" width="5" height="28" rx="2" fill="#e8c27a"/><rect x="101" y="250" width="5" height="28" rx="2" fill="#e8c27a"/>
+          <rect x="26" y="428" width="14" height="6" fill="#6e4329"/><rect x="150" y="428" width="14" height="6" fill="#6e4329"/>
+        </g>
+
+        <g class="obj" data-k="porte" tabindex="0" role="button">
+          <rect x="190" y="130" width="85" height="300" fill="#dcb98f"/>
+          <rect x="202" y="146" width="61" height="110" rx="3" fill="#e7c9a3"/>
+          <rect x="202" y="272" width="61" height="140" rx="3" fill="#e7c9a3"/>
+          <circle cx="263" cy="285" r="6" fill="#c9a05a"/>
+        </g>
+
+        <g class="obj" data-k="miroir" tabindex="0" role="button">
+          <ellipse cx="302" cy="152" rx="24" ry="48" fill="url(#glass)" stroke="#c8a35a" stroke-width="5"/>
+          <path d="M290 125 L300 112 M288 140 L305 118" stroke="#fff" stroke-width="3" opacity=".8"/>
+        </g>
+
+        <g class="obj" data-k="fenetre" tabindex="0" role="button">
+          <rect x="430" y="55" width="180" height="150" fill="url(#sky)" stroke="#fff" stroke-width="6"/>
+          <circle cx="565" cy="172" r="20" fill="#ffd27a"/>
+          <path d="M440 120 Q470 110 500 122 Q520 114 540 124" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+          <path d="M520 55V205M430 130H610" stroke="#fff" stroke-width="6"/>
+          <rect x="422" y="203" width="196" height="9" rx="2" fill="#fff"/>
+        </g>
+
+        <g class="obj" data-k="rideaux" tabindex="0" role="button">
+          <path d="M392 42H648" stroke="#5a3b2a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M400 44 C415 100 395 170 415 234 L458 234 C442 170 464 100 452 44 Z" fill="#e46d55"/>
+          <path d="M420 50 C430 110 418 170 432 230" stroke="#c9553f" stroke-width="3" fill="none"/>
+          <path d="M590 44 C578 100 600 170 584 234 L627 234 C646 170 626 100 642 44 Z" fill="#e46d55"/>
+          <path d="M618 50 C608 110 620 170 606 230" stroke="#c9553f" stroke-width="3" fill="none"/>
+        </g>
+
+        <g class="obj" data-k="lit" tabindex="0" role="button">
+          <rect x="330" y="228" width="350" height="92" rx="16" fill="#8a5a3b"/>
+          <rect x="344" y="240" width="322" height="70" rx="10" fill="#9b6845"/>
+          <rect x="315" y="345" width="380" height="40" rx="6" fill="#9b6845"/>
+          <rect x="325" y="384" width="14" height="30" fill="#7a4c30"/><rect x="671" y="384" width="14" height="30" fill="#7a4c30"/>
+        </g>
+        <g class="obj" data-k="drap" tabindex="0" role="button">
+          <rect x="320" y="298" width="370" height="52" rx="9" fill="#fbfbf7"/>
+          <path d="M320 336H690" stroke="#e3e3dc" stroke-width="3"/>
+        </g>
+        <g class="obj" data-k="oreiller" tabindex="0" role="button">
+          <ellipse cx="612" cy="296" rx="52" ry="19" fill="#ffffff"/>
+          <path d="M572 296 Q612 288 652 296" stroke="#e4e4ea" stroke-width="3" fill="none"/>
+        </g>
+        <g class="obj" data-k="couette" tabindex="0" role="button">
+          <path d="M498 302 C540 286 610 294 692 306 L694 352 C640 366 560 362 502 350 C488 334 490 316 498 302 Z" fill="#9cc3e6"/>
+          <path d="M520 318 C560 312 600 322 640 316 M530 338 C570 332 620 344 670 336" stroke="#7ea9d2" stroke-width="3" fill="none"/>
+        </g>
+
+        <g class="obj" data-k="chevet" tabindex="0" role="button">
+          <rect x="700" y="330" width="85" height="92" rx="4" fill="#b07a52"/>
+          <rect x="708" y="348" width="69" height="30" rx="3" fill="#bf8a60"/>
+          <circle cx="742" cy="363" r="4" fill="#e8c27a"/>
+        </g>
+        <g class="obj" data-k="lampe" tabindex="0" role="button">
+          <rect x="708" y="318" width="26" height="12" rx="3" fill="#5a6b8c"/>
+          <rect x="719" y="284" width="4" height="34" fill="#5a6b8c"/>
+          <path d="M700 290 H742 L734 258 H708 Z" fill="#ffd9a0"/>
+        </g>
+        <g class="obj" data-k="reveil" tabindex="0" role="button">
+          <circle cx="754" cy="298" r="6" fill="#c9443a"/><circle cx="778" cy="298" r="6" fill="#c9443a"/>
+          <circle cx="766" cy="313" r="16" fill="#e8574a"/>
+          <circle cx="766" cy="313" r="11" fill="#fff"/>
+          <path d="M766 313V305M766 313L772 316" stroke="#1b2240" stroke-width="2" stroke-linecap="round"/>
+          <path d="M790 296l8-6M792 306l9 0M744 296l-8-6" stroke="#e8574a" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <g class="obj" data-k="chaussettes" tabindex="0" role="button">
+          <path d="M540 452H554V474H574Q582 486 570 492H546Q536 490 540 478Z" fill="#f2f2f2"/>
+          <path d="M540 460H554M540 467H554" stroke="#e46d55" stroke-width="4"/>
+          <path d="M586 456H600V478H620Q628 490 616 496H592Q582 494 586 482Z" fill="#f2f2f2"/>
+          <path d="M586 464H600M586 471H600" stroke="#e46d55" stroke-width="4"/>
+        </g>
+
+        <g class="obj" data-k="moi" tabindex="0" role="button">
+          <rect x="384" y="365" width="26" height="92" rx="10" fill="#4e6fb4"/>
+          <rect x="418" y="365" width="26" height="92" rx="10" fill="#4e6fb4"/>
+          <ellipse cx="396" cy="462" rx="18" ry="8" fill="#f1c7a5"/><ellipse cx="432" cy="462" rx="18" ry="8" fill="#f1c7a5"/>
+          <rect x="376" y="336" width="76" height="34" rx="14" fill="#5b7fc4"/>
+          <path d="M380 248 Q412 238 444 248 L452 346 Q414 356 374 346 Z" fill="#5b7fc4"/>
+          <path d="M392 246V350M412 242V352M432 246V350" stroke="#7d9ad3" stroke-width="5"/>
+          <path d="M383 254 Q358 300 372 340" stroke="#5b7fc4" stroke-width="17" fill="none" stroke-linecap="round"/>
+          <circle cx="373" cy="344" r="9" fill="#f1c7a5"/>
+          <circle cx="410" cy="212" r="30" fill="#f1c7a5"/>
+          <path d="M380 206 Q380 174 410 177 Q442 175 442 208 Q432 192 421 199 Q411 186 399 198 Q390 191 380 206 Z" fill="#6b4a33"/>
+          <path d="M393 213 q6 5 12 0" stroke="#3a2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="408" cy="230" rx="5" ry="6" fill="#8c3b3b"/>
+          <path d="M440 254 Q474 246 452 220" stroke="#5b7fc4" stroke-width="17" fill="none" stroke-linecap="round"/>
+          <circle cx="430" cy="210" r="10" fill="#f1c7a5"/>
+        </g>
+
+        <g id="labels"></g>
+      </svg>
+    </div>
+    <p class="hint" id="hint">Clique sur un objet de la chambre, ou sur une étape de la séquence.</p>
+  </div>
+
+  <aside>
+    <div class="card closable" id="panec"><button type="button" class="wx" data-wx="pane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="pane" aria-live="polite"></div></div>
+    <div class="card closable" id="seqc"><button type="button" class="wx" data-wx="seq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <h2 id="sqh" style="font-size:24px">La séquence</h2>
+      <div class="qbar"><button id="playall" type="button" class="main" data-play="1">Écouter toute la séquence</button></div>
+      <ol class="in" id="steps"></ol>
+      <div class="nav say"><button id="prev" type="button">Étape précédente</button><button id="next" type="button">Étape suivante</button><button id="quizb" type="button" data-q="setup" style="background:var(--acc);color:#1b0f0a">Faire le quiz</button></div>
+      <button id="nextpage" type="button" class="nextp" data-nextpage="1"></button>
+    </div>
+  </aside>
+</main>
+<button type="button" id="restore" data-restore="1"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="13" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="19" y="5" width="6" height="8" rx="2" fill="currentColor"/><rect x="19" y="15" width="6" height="8" rx="2" fill="currentColor"/></svg></button>
+</div>
+
+<script>
+{
+const NAMES={fr:'Français',en:'English',de:'Deutsch',es:'Español',sv:'Svenska'};
+const VOICE={fr:'fr-FR',en:'en-GB',de:'de-DE',es:'es-ES',sv:'sv-SE'};
+const O={
+ lit:{w:{fr:'le lit',en:'the bed',de:'das Bett',es:'la cama',sv:'sängen'},x:505,y:404},
+ drap:{w:{fr:'le drap',en:'the sheet',de:'das Laken',es:'la sábana',sv:'lakanet'},x:470,y:322},
+ oreiller:{w:{fr:"l'oreiller",en:'the pillow',de:'das Kopfkissen',es:'la almohada',sv:'kudden'},x:612,y:276},
+ couette:{w:{fr:'la couette',en:'the duvet',de:'die Bettdecke',es:'el edredón',sv:'täcket'},x:600,y:332},
+ reveil:{w:{fr:'le réveil',en:'the alarm clock',de:'der Wecker',es:'el despertador',sv:'väckarklockan'},x:752,y:280},
+ lampe:{w:{fr:'la lampe de chevet',en:'the bedside lamp',de:'die Nachttischlampe',es:'la lámpara de noche',sv:'sänglampan'},x:712,y:246},
+ chevet:{w:{fr:'la table de chevet',en:'the bedside table',de:'der Nachttisch',es:'la mesilla de noche',sv:'nattduksbordet'},x:730,y:404},
+ rideaux:{w:{fr:'les rideaux',en:'the curtains',de:'die Vorhänge',es:'las cortinas',sv:'gardinerna'},x:520,y:32},
+ fenetre:{w:{fr:'la fenêtre',en:'the window',de:'das Fenster',es:'la ventana',sv:'fönstret'},x:520,y:100},
+ armoire:{w:{fr:"l'armoire",en:'the wardrobe',de:'der Kleiderschrank',es:'el armario',sv:'garderoben'},x:95,y:74},
+ miroir:{w:{fr:'le miroir',en:'the mirror',de:'der Spiegel',es:'el espejo',sv:'spegeln'},x:302,y:92},
+ porte:{w:{fr:'la porte',en:'the door',de:'die Tür',es:'la puerta',sv:'dörren'},x:232,y:122},
+ chaussettes:{w:{fr:'les chaussettes',en:'the socks',de:'die Socken',es:'los calcetines',sv:'strumporna'},x:582,y:512},
+ moi:{w:{fr:'le pyjama',en:'the pyjamas',de:'der Schlafanzug',es:'el pijama',sv:'pyjamasen'},x:410,y:168}
+};
+const st=(fr,en,de,es,sv,o)=>({t:{fr,en,de,es,sv},o});
+const S=[
+ {id:'lever',n:{fr:'Le lever',en:'Getting up',de:'Das Aufstehen',es:'Levantarse',sv:'Att stiga upp'},s:[
+  st('Le réveil sonne.','The alarm clock rings.','Der Wecker klingelt.','Suena el despertador.','Väckarklockan ringer.',['reveil']),
+  st("J'éteins le réveil.",'I turn off the alarm clock.','Ich schalte den Wecker aus.','Apago el despertador.','Jag stänger av väckarklockan.',['reveil']),
+  st("Je me réveille, j'ouvre les yeux.",'I wake up, I open my eyes.','Ich wache auf, ich öffne die Augen.','Me despierto, abro los ojos.','Jag vaknar, jag öppnar ögonen.',['moi']),
+  st('Je repousse la couette.','I push back the duvet.','Ich schiebe die Bettdecke weg.','Aparto el edredón.','Jag skjuter undan täcket.',['couette']),
+  st("Je m'assois au bord du lit.",'I sit on the edge of the bed.','Ich setze mich auf die Bettkante.','Me siento en el borde de la cama.','Jag sätter mig på sängkanten.',['lit','moi']),
+  st('Je me frotte les yeux.','I rub my eyes.','Ich reibe mir die Augen.','Me froto los ojos.','Jag gnuggar mig i ögonen.',['moi']),
+  st("Je m'étire.",'I stretch.','Ich strecke mich.','Me estiro.','Jag sträcker på mig.',['moi']),
+  st('Je me lève.','I get up.','Ich stehe auf.','Me levanto.','Jag stiger upp.',['moi','lit']),
+  st("J'ouvre les rideaux.",'I open the curtains.','Ich ziehe die Vorhänge auf.','Abro las cortinas.','Jag drar ifrån gardinerna.',['rideaux']),
+  st("J'ouvre la fenêtre et j'aère.",'I open the window to air the room.','Ich öffne das Fenster und lüfte.','Abro la ventana y ventilo.','Jag öppnar fönstret och vädrar.',['fenetre']),
+  st('Je fais le lit.','I make the bed.','Ich mache das Bett.','Hago la cama.','Jag bäddar sängen.',['lit','couette','oreiller','drap'])
+ ]},
+ {id:'chaussettes',n:{fr:'Mettre ses chaussettes',en:'Putting on socks',de:'Socken anziehen',es:'Ponerse los calcetines',sv:'Att ta på sig strumpor'},s:[
+  st('Je prends mes chaussettes.','I pick up my socks.','Ich nehme meine Socken.','Cojo mis calcetines.','Jag tar mina strumpor.',['chaussettes']),
+  st("Je m'assois sur le lit.",'I sit on the bed.','Ich setze mich aufs Bett.','Me siento en la cama.','Jag sätter mig på sängen.',['lit','moi']),
+  st("J'enfile une chaussette, puis l'autre.",'I put on one sock, then the other.','Ich ziehe eine Socke an, dann die andere.','Me pongo un calcetín y luego el otro.','Jag tar på mig en strumpa, sedan den andra.',['chaussettes','moi']),
+  st('Je remonte mes chaussettes.','I pull up my socks.','Ich ziehe meine Socken hoch.','Me subo los calcetines.','Jag drar upp strumporna.',['chaussettes'])
+ ]},
+ {id:'miroir',n:{fr:'Se regarder dans le miroir',en:'Looking in the mirror',de:'Sich im Spiegel anschauen',es:'Mirarse en el espejo',sv:'Att titta sig i spegeln'},s:[
+  st("Je m'approche du miroir.",'I go up to the mirror.','Ich gehe zum Spiegel.','Me acerco al espejo.','Jag går fram till spegeln.',['miroir']),
+  st('Je me regarde dans le miroir.','I look at myself in the mirror.','Ich schaue mich im Spiegel an.','Me miro en el espejo.','Jag tittar mig i spegeln.',['miroir','moi']),
+  st('Je me recoiffe avec les doigts.','I tidy my hair with my fingers.','Ich richte mir die Haare mit den Fingern.','Me arreglo el pelo con los dedos.','Jag fixar håret med fingrarna.',['moi']),
+  st('Je souris.','I smile.','Ich lächle.','Sonrío.','Jag ler.',['moi'])
+ ]}
+];
+
+const w=(fr,en,de,es,sv)=>({fr,en,de,es,sv});
+const C={
+ armoire:[
+  ['penderie',w('la penderie','the hanging rail','die Kleiderstange','la barra del armario','klädstången'),[
+   ['cintre',w('le cintre','the hanger','der Kleiderbügel','la percha','galgen')],
+   ['chemise',w('la chemise','the shirt','das Hemd','la camisa','skjortan')],
+   ['chemisier',w('le chemisier','the blouse','die Bluse','la blusa','blusen')],
+   ['robe',w('la robe','the dress','das Kleid','el vestido','klänningen')],
+   ['jupe',w('la jupe','the skirt','der Rock','la falda','kjolen')],
+   ['pantalon',w('le pantalon','the trousers','die Hose','el pantalón','byxorna')],
+   ['veste',w('la veste','the jacket','die Jacke','la chaqueta','jackan')]]],
+  ['etageres',w('les étagères','the shelves','die Regalböden','las baldas','hyllorna'),[
+   ['tshirt',w('le t-shirt','the T-shirt','das T-Shirt','la camiseta','t-tröjan')],
+   ['pull',w('le pull','the jumper','der Pullover','el jersey','tröjan')],
+   ['jean',w('le jean','the jeans','die Jeans','los vaqueros','jeansen')],
+   ['short',w('le short','the shorts','die Shorts','el pantalón corto','shortsen')],
+   ['serviettes',w('les serviettes','the towels','die Handtücher','las toallas','handdukarna')],
+   ['draps',w('les draps de rechange','the spare sheets','die Ersatzbettwäsche','las sábanas de repuesto','extralakanen')]]],
+  ['tiroir',w('le tiroir','the drawer','die Schublade','el cajón','lådan'),[
+   ['sousvet',w('les sous-vêtements','the underwear','die Unterwäsche','la ropa interior','underkläderna')],
+   ['slip',w('le slip','the briefs','die Unterhose','el calzoncillo','kalsongerna')],
+   ['culotte',w('la culotte','the knickers','der Slip','las bragas','trosorna')],
+   ['soutien',w('le soutien-gorge','the bra','der BH','el sujetador','behån')],
+   ['chaussettes',w('les chaussettes','the socks','die Socken','los calcetines','strumporna')],
+   ['collants',w('les collants','the tights','die Strumpfhose','las medias','strumpbyxorna')],
+   ['pyjama',w('le pyjama','the pyjamas','der Schlafanzug','el pijama','pyjamasen')]]]
+ ],
+ chevet:[
+  ['livre',w('le livre','the book','das Buch','el libro','boken')],
+  ['lunettes',w('les lunettes','the glasses','die Brille','las gafas','glasögonen')],
+  ['telephone',w('le téléphone portable','the mobile phone','das Handy','el móvil','mobilen')],
+  ['chargeur',w('le chargeur','the charger','das Ladegerät','el cargador','laddaren')],
+  ['mouchoirs',w('les mouchoirs','the tissues','die Taschentücher','los pañuelos','näsdukarna')],
+  ['verre',w("le verre d'eau",'the glass of water','das Glas Wasser','el vaso de agua','vattenglaset')]],
+ lit:[
+  ['matelas',w('le matelas','the mattress','die Matratze','el colchón','madrassen')],
+  ['sommier',w('le sommier','the bed base','der Lattenrost','el somier','sängbotten')],
+  ['tete',w('la tête de lit','the headboard','das Kopfteil','el cabecero','sänggaveln')]],
+ fenetre:[
+  ['vitre',w('la vitre','the pane','die Fensterscheibe','el cristal','fönsterrutan')],
+  ['poignee',w('la poignée','the handle','der Fenstergriff','la manilla','handtaget')],
+  ['rebord',w('le rebord de fenêtre','the windowsill','die Fensterbank','el alféizar','fönsterbrädan')],
+  ['volet',w('le volet','the shutter','der Fensterladen','la contraventana','fönsterluckan')]],
+ porte:[
+  ['poignee',w('la poignée de porte','the door handle','die Türklinke','el picaporte','dörrhandtaget')],
+  ['serrure',w('la serrure','the lock','das Schloss','la cerradura','låset')],
+  ['cle',w('la clé','the key','der Schlüssel','la llave','nyckeln')]]
+};
+const ACT={armoire:w('Je prends','I take','Ich nehme','Cojo','Jag tar')};
+const IND={
+ cintre:w('un cintre','a hanger','einen Kleiderbügel','una percha','en galge'),
+ chemise:w('une chemise','a shirt','ein Hemd','una camisa','en skjorta'),
+ chemisier:w('un chemisier','a blouse','eine Bluse','una blusa','en blus'),
+ robe:w('une robe','a dress','ein Kleid','un vestido','en klänning'),
+ jupe:w('une jupe','a skirt','einen Rock','una falda','en kjol'),
+ pantalon:w('un pantalon','a pair of trousers','eine Hose','un pantalón','ett par byxor'),
+ veste:w('une veste','a jacket','eine Jacke','una chaqueta','en jacka'),
+ tshirt:w('un t-shirt','a T-shirt','ein T-Shirt','una camiseta','en t-tröja'),
+ pull:w('un pull','a jumper','einen Pullover','un jersey','en tröja'),
+ jean:w('un jean','a pair of jeans','eine Jeans','unos vaqueros','ett par jeans'),
+ short:w('un short','a pair of shorts','Shorts','un pantalón corto','ett par shorts'),
+ serviettes:w('des serviettes','some towels','Handtücher','unas toallas','några handdukar'),
+ draps:w('des draps de rechange','some spare sheets','Ersatzbettwäsche','unas sábanas de repuesto','några extralakan'),
+ sousvet:w('des sous-vêtements','some underwear','Unterwäsche','ropa interior','underkläder'),
+ slip:w('un slip','a pair of briefs','eine Unterhose','unos calzoncillos','ett par kalsonger'),
+ culotte:w('une culotte','a pair of knickers','einen Slip','unas bragas','ett par trosor'),
+ soutien:w('un soutien-gorge','a bra','einen BH','un sujetador','en behå'),
+ chaussettes:w('des chaussettes','a pair of socks','Socken','unos calcetines','ett par strumpor'),
+ collants:w('des collants','a pair of tights','eine Strumpfhose','unas medias','ett par strumpbyxor'),
+ pyjama:w('un pyjama','a pair of pyjamas','einen Schlafanzug','un pijama','en pyjamas')
+};
+const N={};
+Object.entries(O).forEach(([k,o])=>N[k]={w:o.w,kids:[]});
+const addPre=(par,list)=>list.forEach(([id,wd,sub])=>{const p=par+'/'+id;N[p]={w:wd,kids:[]};N[par].kids.push(p);if(sub)addPre(p,sub)});
+Object.entries(C).forEach(([k,l])=>addPre(k,l));
+let MINE=[],db=null;
+try{MINE=JSON.parse(localStorage.getItem('lever-mots')||'[]')}catch(e){}
+const keepLocal=()=>{if(db)return;try{localStorage.setItem('lever-mots',JSON.stringify(MINE))}catch(e){}};
+function node(p){
+  const seg=p.split('/').pop();
+  if(seg.startsWith('u:')){const m=MINE.find(x=>x.id===seg.slice(2));return m?{w:Object.assign({},m.tr||{},{fr:m.fr}),mine:m}:null}
+  return N[p]||null;
+}
+const kidsOf=p=>[...((N[p]&&N[p].kids)||[]),...MINE.filter(m=>m.p===p).sort((a,b)=>a.t-b.t).map(m=>p+'/u:'+m.id)];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let saved={};try{saved=JSON.parse(localStorage.getItem('lever')||'{}')}catch(e){}
+const state={pl:saved.pl||null,sel:saved.sel||{},quiz:null,a:saved.a||'fr',tg:saved.tg||'en',aFirst:saved.aFirst!=null?saved.aFirst:saved.frFirst!==false,lab:saved.lab!==false,seq:0,step:5,view:'step',obj:null};
+const save=()=>{try{localStorage.setItem('lever',JSON.stringify({pl:state.pl,a:state.a,tg:state.tg,aFirst:state.aFirst,lab:state.lab,sel:state.sel}))}catch(e){}};
+if(state.tg===state.a)state.tg=state.a==='en'?'fr':'en';
+const L1=()=>state.aFirst?state.a:state.tg, L2=()=>state.aFirst?state.tg:state.a;
+const isFrEn=()=>[state.a,state.tg].sort().join()==='en,fr';
+const FL={
+ fr:'<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
+ en:'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>',
+ de:'<rect width="30" height="7" fill="#000"/><rect y="6.6" width="30" height="7" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
+ es:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+ sv:'<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>'
+};
+const flag=l=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FL[l]}</svg>`;
+
+let TTS=null;
+(async()=>{try{if(window.claude&&window.claude.use)TTS=await window.claude.use('tts')}catch(e){}})();
+function toast(k,l){const h=$('hint');if(!h)return;h.innerHTML=bi(k,u=>({x:LN[u][l]}));h.style.color='var(--acc)';clearTimeout(toast.t);toast.t=setTimeout(()=>{h.style.color='';h.innerHTML=bi('hint')},5000)}
+function browserSay(text,lang){
+  try{
+    const vs=speechSynthesis.getVoices(),code=VOICE[lang].toLowerCase(),nl=v=>v.lang.replace('_','-').toLowerCase();
+    const v=vs.find(v=>nl(v)===code&&/google|natural|neural|premium|enhanced/i.test(v.name))||vs.find(v=>nl(v)===code)||vs.find(v=>nl(v).startsWith(lang+'-')||nl(v)===lang);
+    if(!v){toast('novoice',lang);return}
+    const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){toast('novoice',lang)}
+}
+function speak(text,lang){
+  if(TTS){TTS.speak(text,{language:VOICE[lang]}).catch(e=>{if(e&&e.code==='not_granted')TTS=null;if(!e||e.code!=='viewer_stopped')browserSay(text,lang)});return}
+  browserSay(text,lang);
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+const LN={fr:w('français','anglais','allemand','espagnol','suédois'),en:w('French','English','German','Spanish','Swedish'),de:w('Französisch','Englisch','Deutsch','Spanisch','Schwedisch'),es:w('francés','inglés','alemán','español','sueco'),sv:w('franska','engelska','tyska','spanska','svenska')};
+const IN=w('En ','In ','Auf ','En ','På ');
+const U={
+ inside:w("Ce qu'il y a dedans","What's inside",'Was drin ist','Lo que hay dentro','Vad som finns inuti'),
+ add:w('Ajouter un mot ici','Add a word here','Hier ein Wort hinzufügen','Añadir una palabra aquí','Lägg till ett ord här'),
+ inseq:w('Dans les séquences','In the sequences','In den Abläufen','En las secuencias','I sekvenserna'),
+ addtr:w('Ajouter la traduction','Add the translation','Übersetzung hinzufügen','Añadir la traducción','Lägg till översättningen'),
+ empty:w("Rien pour l'instant. Ajoute ce que tu découvres.",'Nothing yet. Add what you discover.','Noch nichts. Füge hinzu, was du entdeckst.','Nada por ahora. Añade lo que descubras.','Inget ännu. Lägg till det du upptäcker.'),
+ sdb:w('Tes mots sont enregistrés avec la page.','Your words are saved with the page.','Deine Wörter werden mit der Seite gespeichert.','Tus palabras se guardan con la página.','Dina ord sparas med sidan.'),
+ sloc:w('Tes mots sont gardés dans ce navigateur.','Your words are kept in this browser.','Deine Wörter bleiben in diesem Browser.','Tus palabras se guardan en este navegador.','Dina ord sparas i den här webbläsaren.'),
+ mine:w('Les tiens ont un bord en pointillés.','Yours have a dotted border.','Deine haben einen gepunkteten Rand.','Las tuyas tienen un borde punteado.','Dina har en prickad kant.'),
+ badd:w('Ajouter','Add','Hinzufügen','Añadir','Lägg till'),
+ bsave:w('Enregistrer','Save','Speichern','Guardar','Spara'),
+ del:w('Supprimer ce mot','Delete this word','Dieses Wort löschen','Borrar esta palabra','Ta bort ordet'),
+ swap:w('Inverser les langues','Swap the languages','Sprachen tauschen','Invertir los idiomas','Byt plats på språken'),
+ exit:w('Sortir de la chambre','Leave the bedroom','Das Schlafzimmer verlassen','Salir del dormitorio','Gå ut ur sovrummet'),
+ back:w('Revenir dans la chambre','Go back to the bedroom','Zurück ins Schlafzimmer','Volver al dormitorio','Gå tillbaka till sovrummet'),
+ leave:w('Tu sors de la chambre','You leave the bedroom','Du verlässt das Schlafzimmer','Sales del dormitorio','Du går ut ur sovrummet'),
+ nextmod:w('Le prochain module reste à construire.','The next module is still to be built.','Das nächste Modul muss noch gebaut werden.','El próximo módulo está por construir.','Nästa modul återstår att bygga.'),
+ step:w('Étape {a} sur {b}','Step {a} of {b}','Schritt {a} von {b}','Paso {a} de {b}','Steg {a} av {b}'),
+ prev:w('Étape précédente','Previous step','Vorheriger Schritt','Paso anterior','Föregående steg'),
+ next:w('Étape suivante','Next step','Nächster Schritt','Paso siguiente','Nästa steg'),
+ hide:w('Masquer les mots','Hide the words','Wörter ausblenden','Ocultar las palabras','Dölj orden'),
+ show:w('Afficher les mots','Show the words','Wörter anzeigen','Mostrar las palabras','Visa orden'),
+ hint:w("Clique sur un objet de la chambre, ou sur une étape de la séquence.",'Click an object in the bedroom, or a step of the sequence.','Klicke auf einen Gegenstand im Schlafzimmer oder auf einen Schritt des Ablaufs.','Haz clic en un objeto del dormitorio o en un paso de la secuencia.','Klicka på ett föremål i sovrummet eller på ett steg i sekvensen.'),
+ learn:w('Langue à apprendre','Language to learn','Zu lernende Sprache','Idioma que aprender','Språk att lära sig'),
+ first:w('{x} en premier','{x} first','{x} zuerst','{x} primero','{x} först'),
+ listen:w('Écouter : {x}','Listen: {x}','Anhören: {x}','Escuchar: {x}','Lyssna: {x}'),
+ sug:w('Suggestions du dictionnaire','Dictionary suggestions','Vorschläge aus dem Wörterbuch','Sugerencias del diccionario','Förslag från ordboken'),
+ nores:w('Aucune suggestion pour ce mot.','No suggestions for this word.','Keine Vorschläge für dieses Wort.','Sin sugerencias para esta palabra.','Inga förslag för det här ordet.'),
+ nodict:w('Pas encore de dictionnaire libre pour cette langue.','No free dictionary for this language yet.','Noch kein freies Wörterbuch für diese Sprache.','Todavía no hay diccionario libre para este idioma.','Ännu ingen fri ordbok för det här språket.'),
+ credit:w('Dictionnaire français–anglais : FreeDict, licence GNU GPL 2 ou ultérieure.','French–English dictionary: FreeDict, GNU GPL 2 or later.','Wörterbuch Französisch–Englisch: FreeDict, GNU GPL 2 oder später.','Diccionario francés–inglés: FreeDict, licencia GNU GPL 2 o posterior.','Fransk–engelsk ordbok: FreeDict, GNU GPL 2 eller senare.'),
+ novoice:w('Aucune voix en {x} sur cet appareil.','No {x} voice on this device.','Keine Stimme auf {x} auf diesem Gerät.','No hay voz en {x} en este dispositivo.','Ingen röst på {x} på den här enheten.'),
+ quiz:w('Quiz de la séquence','Sequence quiz','Quiz zum Ablauf','Cuestionario de la secuencia','Quiz för sekvensen'),
+ startquiz:w('Faire le quiz','Take the quiz','Quiz starten','Hacer el cuestionario','Gör quizet'),
+ endseq:w('Fin de la séquence. Vérifie ce que tu as retenu.','End of the sequence. Check what you remember.','Ende des Ablaufs. Prüfe, was du behalten hast.','Fin de la secuencia. Comprueba lo que has aprendido.','Slut på sekvensen. Kolla vad du kommer ihåg.'),
+ choose:w('Choisis les mots et expressions du quiz','Choose the words and phrases for the quiz','Wähle die Wörter und Ausdrücke für das Quiz','Elige las palabras y expresiones del cuestionario','Välj ord och uttryck till quizet'),
+ random:w("L'ordre des questions est tiré au hasard.",'The order of the questions is random.','Die Reihenfolge der Fragen ist zufällig.','El orden de las preguntas es aleatorio.','Frågornas ordning slumpas.'),
+ words:w('Mots','Words','Wörter','Palabras','Ord'),
+ phrases:w('Expressions','Phrases','Ausdrücke','Expresiones','Uttryck'),
+ all:w('Tout cocher','Select all','Alle auswählen','Marcar todo','Markera alla'),
+ none:w('Tout décocher','Clear all','Alle abwählen','Desmarcar todo','Avmarkera alla'),
+ go:w('Commencer : {a} questions','Start: {a} questions','Starten: {a} Fragen','Empezar: {a} preguntas','Börja: {a} frågor'),
+ q:w('Question {a} sur {b}','Question {a} of {b}','Frage {a} von {b}','Pregunta {a} de {b}','Fråga {a} av {b}'),
+ pick:w('Choisis la bonne traduction','Choose the right translation','Wähle die richtige Übersetzung','Elige la traducción correcta','Välj rätt översättning'),
+ right:w('Bonne réponse !','Correct!','Richtig!','¡Correcto!','Rätt!'),
+ wrong:w('La bonne réponse était :','The right answer was:','Die richtige Antwort war:','La respuesta correcta era:','Rätt svar var:'),
+ nextq:w('Question suivante','Next question','Nächste Frage','Siguiente pregunta','Nästa fråga'),
+ result:w('Score : {a} sur {b}','Score: {a} out of {b}','Ergebnis: {a} von {b}','Puntuación: {a} de {b}','Resultat: {a} av {b}'),
+ perfect:w('Tout est juste. Bravo !','All correct. Well done!','Alles richtig. Super!','Todo correcto. ¡Muy bien!','Allt rätt. Bra jobbat!'),
+ review:w('À revoir','To review','Zu wiederholen','Para repasar','Att repetera'),
+ redowrong:w('Recommencer avec mes erreurs','Retry my mistakes','Meine Fehler wiederholen','Repetir mis errores','Gör om mina fel'),
+ redo:w('Recommencer le quiz','Restart the quiz','Quiz neu starten','Repetir el cuestionario','Gör om quizet'),
+ backseq:w('Retour à la séquence','Back to the sequence','Zurück zum Ablauf','Volver a la secuencia','Tillbaka till sekvensen'),
+ mylang:w('Ma langue','My language','Meine Sprache','Mi idioma','Mitt språk'),
+ firstl:w('En premier','First','Zuerst','Primero','Först'),
+ tagline:w('Associe tes gestes du quotidien à ton vocabulaire','Associate your daily actions with your vocabulary','Verknüpfe deine täglichen Handlungen mit deinem Wortschatz','Asocia tus acciones cotidianas con tu vocabulario','Koppla dina vardagliga handlingar till ditt ordförråd'),
+ enter:w('Entrer dans la chambre','Enter the bedroom','Ins Schlafzimmer gehen','Entrar en el dormitorio','Gå in i sovrummet'),
+ home:w('Accueil','Home','Startseite','Inicio','Start'),
+ soon:w('Bientôt','Coming soon','Demnächst','Próximamente','Kommer snart'),
+ close:w('Fermer','Close','Schließen','Cerrar','Stäng'),
+ filter:w('Rechercher dans la liste','Search the list','In der Liste suchen','Buscar en la lista','Sök i listan'),
+ playall:w('Écouter toute la séquence','Listen to the whole sequence','Den ganzen Ablauf anhören','Escuchar toda la secuencia','Lyssna på hela sekvensen'),
+ stop:w('Arrêter la lecture','Stop playback','Wiedergabe anhalten','Detener la lectura','Stoppa uppspelningen'),
+ nextp:w('Page suivante','Next page','Nächste Seite','Página siguiente','Nästa sida'),
+ fliplist:w('Inverser la liste','Swap the list','Liste umdrehen','Invertir la lista','Vänd listan'),
+ closew:w('Fermer cette fenêtre','Close this window','Dieses Fenster schließen','Cerrar esta ventana','Stäng det här fönstret'),
+ restore:w('Rouvrir les fenêtres','Reopen the windows','Fenster wieder öffnen','Volver a abrir las ventanas','Öppna fönstren igen'),
+ totr:w('à traduire','to translate','zu übersetzen','por traducir','att översätta')
+};
+const f=(s,v)=>s.replace(/\{(\w)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const tr=(k,l,v)=>f(U[k][l],typeof v==='function'?v(l):v);
+const bi=(k,v)=>`${esc(tr(k,L1(),v))}<span class="bi">${esc(tr(k,L2(),v))}</span>`;
+const two=(k,v)=>tr(k,L1(),v)+' · '+tr(k,L2(),v);
+const wl=(n,l)=>n.w[l]||U.totr[l];
+function sayBtns(txt){
+  return [L1(),L2()].filter(l=>txt[l]).map(l=>{const o=l===state.a?state.tg:state.a;return `<button type="button" data-say="${l}" data-txt="${esc(txt[l])}">${esc(tr('listen',l,{x:LN[l][l]}))}<span class="bi">${esc(tr('listen',o,{x:LN[o][l]}))}</span></button>`}).join('');
+}
+function mark(keys){
+  document.querySelectorAll('.obj').forEach(g=>g.classList.toggle('on',keys.includes(g.dataset.k)));
+}
+function header(){
+  const sq=S[state.seq];
+  $('t1').textContent=sq.n[L1()];$('t2').textContent=sq.n[L2()];
+  document.title=$('app').hidden?U.tagline[state.a]:sq.n[L1()];
+  const nm=l=>cap(LN[l][l]);
+  $('dda').innerHTML=flag(state.a)+esc(nm(state.a));$('ddt').innerHTML=flag(state.tg)+esc(nm(state.tg));
+  const opts=(k,other)=>Object.keys(NAMES).map(l=>`<button type="button" role="option" data-pick="${k}" data-v="${l}" aria-selected="${state[k]===l}" ${l===other?'disabled':''}>${flag(l)}${esc(nm(l))}</button>`).join('');
+  $('ddla').innerHTML=opts('a',state.tg);$('ddlt').innerHTML=opts('tg',state.a);
+  $('ddal').innerHTML=bi('mylang');$('ddtl').innerHTML=bi('learn');
+  document.documentElement.lang=L1();
+  $('homeb').innerHTML=bi('home');
+  document.querySelectorAll('.wx').forEach(b=>{b.setAttribute('aria-label',two('closew'));b.title=two('closew')});
+  $('restore').setAttribute('aria-label',two('restore'));$('restore').title=two('restore');
+  $('playall').innerHTML=bi(PLAY.on?'stop':'playall');
+  const nx=S[state.seq+1];
+  $('nextpage').innerHTML=`<span>${nx?esc(nx.n[L1()])+'<span class="bi">'+esc(nx.n[L2()])+'</span>':bi('home')}<span class="bi">${esc(tr('nextp',L1()))} · ${esc(tr('nextp',L2()))}</span></span><svg class="arr" viewBox="0 0 60 30" aria-hidden="true"><path d="M5 15H50M37 4L52 15L37 26" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  homeView();
+  $('hint').innerHTML=bi('hint');
+  $('prev').innerHTML=bi('prev');$('next').innerHTML=bi('next');$('quizb').innerHTML=bi('startquiz');
+  $('tabs').innerHTML=S.map((q,i)=>`<button type="button" data-seq="${i}" aria-pressed="${i===state.seq}">${esc(q.n[L1()])}<span class="bi">${esc(q.n[L2()])}</span></button>`).join('');
+  $('labels').innerHTML=Object.entries(O).map(([k,o])=>`<text class="lbl" x="${o.x}" y="${o.y}">${esc(o.w[L1()])}</text>`).join('');
+  $('sqh').innerHTML=`${esc(sq.n[L1()])}<span class="bi">${esc(sq.n[L2()])}</span>`;
+}
+function steps(){
+  const sq=S[state.seq];
+  $('steps').innerHTML=sq.s.map((s,i)=>`<li><button type="button" data-step="${i}" ${state.view==='step'&&i===state.step?'style="border-color:var(--acc);background:var(--soft)"':''}>${i+1}. ${esc(s.t[L1()])}<small>${esc(s.t[L2()])}</small></button></li>`).join('');
+}
+function pane(){
+  const p=$('pane');
+  if(state.view==='quizset'||state.view==='quiz'){quizPane(p);return}
+  if(state.view==='exit'){
+    mark(['porte']);
+    const hall=w('le couloir','the hallway','der Flur','el pasillo','hallen');
+    p.innerHTML=`<div class="kind">${bi('leave')}</div><div class="w1">${esc(hall[L1()])}</div><div class="w2">${esc(hall[L2()])}</div><p>${bi('nextmod')}</p><button class="exit" type="button" data-back="1">${bi('back')}</button>`;
+    return;
+  }
+  if(state.view==='obj'){
+    const k=state.obj,n=node(k);
+    if(!n){state.view='step';steps();pane();return}
+    const segs=k.split('/'),top=segs[0];mark([top]);
+    const room=w('la chambre','the bedroom','das Schlafzimmer','el dormitorio','sovrummet');
+    const crumb=['<button type="button" data-back="1">'+esc(room[L1()])+'</button>']
+      .concat(segs.slice(0,-1).map((s,i)=>{const pp=segs.slice(0,i+1).join('/'),nn=node(pp);return nn?`<button type="button" data-obj="${esc(pp)}">${esc(wl(nn,L1()))}</button>`:''}))
+      .join(' › ');
+    const uses=[];if(segs.length===1)S.forEach((q,qi)=>q.s.forEach((s,si)=>{if(s.o.includes(k))uses.push({qi,si,s,q})}));
+    const ks=kidsOf(k);
+    const tg=state.tg,ml=n.mine?[L1(),L2()].find(l=>!n.w[l])||null:null;
+    const act=ACT[top],leaf=segs.length>1&&!(N[k]&&N[k].kids.length);
+    let phr='';
+    if(act&&leaf){
+      const id=segs[segs.length-1];
+      const s=l=>{let o=!n.mine&&IND[id]?IND[id][l]:n.w[l];if(!o)return'';if(n.mine&&l==='de')o=o.replace(/^der /,'den ');return act[l]+' '+o+'.'};
+      const t=w(s('fr'),s('en'),s('de'),s('es'),s('sv'));
+      phr=`<div class="phrase"><div class="p1">${esc(t[L1()]||U.totr[L1()])}</div><div class="p2">${esc(t[L2()]||U.totr[L2()])}</div><div class="say">${sayBtns(t)}<button type="button" data-swap="1">${bi('swap')}</button></div></div>`;
+    }
+    const ph=l=>IN[L1()]+LN[L1()][l]+' · '+IN[L2()]+LN[L2()][l];
+    p.innerHTML=`<div class="phead"><nav class="crumb" aria-label="Chemin">${crumb}</nav><button type="button" class="xb" data-close="1">${bi('close')}</button></div>
+    <div class="w1">${esc(wl(n,L1()))}</div><div class="w2">${esc(wl(n,L2()))}</div>
+    <div class="say">${sayBtns(n.w)}</div>
+    ${phr}
+    ${k==='porte'?`<button class="exit" type="button" data-exit="1">${bi('exit')}</button>`:''}
+    ${ml?`<h3>${bi('addtr')}</h3><form class="add" data-tr="${esc(n.mine.id)}" data-l="${ml}"><input id="trx" aria-label="${esc(ph(ml))}" placeholder="${esc(ph(ml))}" required><span></span><button type="submit">${bi('bsave')}</button></form>`:''}
+    <div class="lh"><h3>${bi('inside')}</h3>${ks.length?`<button type="button" class="xb flipb" data-flip="1" aria-pressed="${!!state.flip}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${bi('fliplist')}</span></button>`:''}</div>
+    ${ks.length>10?`<input id="kf" type="search" aria-label="${esc(two('filter'))}" placeholder="${esc(two('filter'))}">`:''}${ks.length?`<div class="kids list" id="kl">${ks.map(kp=>{const c=node(kp);if(!c)return'';const box=kidsOf(kp).length;return `<button type="button" class="${c.mine?'mine':''}${box?' box':''}" data-obj="${esc(kp)}" data-f="${esc((wl(c,L1())+' '+wl(c,L2())).toLowerCase())}">${esc(wl(c,state.flip?L2():L1()))}${box?' ›':''}<small>${esc(wl(c,state.flip?L1():L2()))}</small></button>`}).join('')}</div>`:`<p class="note">${bi('empty')}</p>`}
+    <h3>${bi('add')}</h3>
+    <form class="add" data-add="${esc(k)}"><input id="a1" aria-label="${esc(ph(L1()))}" placeholder="${esc(ph(L1()))}" required><input id="a2" aria-label="${esc(ph(L2()))}" placeholder="${esc(ph(L2()))}"><button type="submit">${bi('badd')}</button></form><div class="kids" id="sug" aria-live="polite"></div>
+    <p class="note">${bi(db?'sdb':'sloc')}</p>${isFrEn()?`<p class="note">${bi('credit')} <a href="licences/freedict-gpl.txt" target="_blank" rel="noopener">GPL</a></p>`:''}<p class="note">${bi('mine')}</p>
+    ${n.mine?`<button class="del" type="button" data-del="${esc(k)}">${bi('del')}</button>`:''}
+    ${uses.length?`<h3>${bi('inseq')}</h3><ul class="in">${uses.map(u=>`<li><button type="button" data-go="${u.qi}-${u.si}">${esc(u.s.t[L1()])}<small>${esc(u.s.t[L2()])} · ${esc(u.q.n[L1()])}</small></button></li>`).join('')}</ul>`:''}`;
+    return;
+  }
+  const sq=S[state.seq],s=sq.s[state.step];mark(s.o);
+  p.innerHTML=`<div class="kind">${bi('step',{a:state.step+1,b:sq.s.length})}</div><div class="w1">${esc(s.t[L1()])}</div><div class="w2">${esc(s.t[L2()])}</div>
+  <div class="say">${sayBtns(s.t)}</div>
+  <div class="chips">${s.o.map(k=>`<button type="button" data-obj="${k}">${esc(O[k].w[L1()])} · ${esc(O[k].w[L2()])}</button>`).join('')}</div>
+  ${state.step===sq.s.length-1?`<div class="phrase"><p style="margin:0">${bi('endseq')}</p><div class="qbar"><button type="button" class="main" data-q="setup">${bi('startquiz')}</button></div></div>`:''}`;
+}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(si){
+  const sq=S[si],it=sq.s.map((s,i)=>({id:'p'+i,kind:'phrases',w:s.t}));
+  [...new Set(sq.s.flatMap(s=>s.o))].forEach(k=>it.push({id:'o:'+k,kind:'words',w:O[k].w}));
+  return it;
+}
+const ALLW=()=>Object.values(O).map(o=>o.w).concat(Object.keys(N).filter(k=>k.includes('/')).map(k=>N[k].w));
+const ALLP=()=>S.flatMap(q=>q.s.map(s=>s.t));
+function selOf(si){const id=S[si].id,all=pool(si).map(x=>x.id);const v=state.sel[id];return Array.isArray(v)?v.filter(x=>all.includes(x)):all}
+function startQuiz(items){
+  const l2=L2();
+  const qs=shuf(items).map(it=>{
+    const right=it.w[l2],src=(it.kind==='words'?ALLW():ALLP()).map(w=>w[l2]).filter(x=>x&&x!==right);
+    return {it,right,opts:shuf([right,...shuf([...new Set(src)]).slice(0,3)]),ans:null};
+  });
+  state.quiz={qs,i:0,l1:L1(),l2};state.view='quiz';steps();pane();
+}
+function quizPane(p){
+  mark([]);
+  const sq=S[state.seq];
+  if(state.view==='quizset'){
+    const sel=selOf(state.seq),it=pool(state.seq);
+    const grp=k=>`<h3>${bi(k)}</h3><div class="chk">${it.filter(x=>x.kind===k).map(x=>`<label><input type="checkbox" id="qc-${esc(x.id)}" data-qi="${esc(x.id)}" ${sel.includes(x.id)?'checked':''}><span>${esc(x.w[L1()])}<small>${esc(x.w[L2()])}</small></span></label>`).join('')}</div>`;
+    p.innerHTML=`<div class="kind">${bi('quiz')} · ${esc(sq.n[L1()])}</div><div class="w1" style="font-size:24px">${bi('choose')}</div>
+    <p class="note">${bi('random')}</p>
+    <div class="qbar"><button type="button" data-q="all">${bi('all')}</button><button type="button" data-q="none">${bi('none')}</button></div>
+    ${grp('words')}${grp('phrases')}
+    <div class="qbar"><button type="button" class="main" data-q="go" ${sel.length?'':'disabled'}>${bi('go',{a:sel.length})}</button><button type="button" data-q="back">${bi('backseq')}</button></div>`;
+    return;
+  }
+  const Q=state.quiz;
+  if(Q.i>=Q.qs.length){
+    const ok=Q.qs.filter(q=>q.ans===q.right).length,bad=Q.qs.filter(q=>q.ans!==q.right);
+    p.innerHTML=`<div class="kind">${bi('quiz')} · ${esc(sq.n[L1()])}</div><div class="score">${esc(tr('result',L1(),{a:ok,b:Q.qs.length}))}</div><div class="w2">${esc(tr('result',L2(),{a:ok,b:Q.qs.length}))}</div>
+    ${bad.length?`<h3>${bi('review')}</h3><ul class="in">${bad.map(q=>`<li><button type="button" data-say="${Q.l2}" data-txt="${esc(q.right)}">${esc(q.it.w[Q.l1])}<small>${esc(q.right)}</small></button></li>`).join('')}</ul>`:`<p>${bi('perfect')}</p>`}
+    <div class="qbar">${bad.length?`<button type="button" class="main" data-q="redowrong">${bi('redowrong')}</button>`:''}<button type="button" ${bad.length?'':'class="main"'} data-q="redo">${bi('redo')}</button><button type="button" data-q="back">${bi('backseq')}</button></div>`;
+    return;
+  }
+  const q=Q.qs[Q.i],done=q.ans!==null;
+  p.innerHTML=`<div class="kind">${bi('q',{a:Q.i+1,b:Q.qs.length})}</div><div class="w1">${esc(q.it.w[Q.l1])}</div>
+  <div class="say">${sayBtns({[Q.l1]:q.it.w[Q.l1]})}</div>
+  <p class="note">${bi('pick')}</p>
+  <div class="opts">${q.opts.map((o,i)=>`<button type="button" data-ans="${i}" ${done?'disabled':''} class="${done&&o===q.right?'ok':done&&o===q.ans?'ko':''}">${esc(o)}</button>`).join('')}</div>
+  ${done?`<p>${q.ans===q.right?bi('right'):bi('wrong')+' <b>'+esc(q.right)+'</b>'}</p><div class="qbar"><button type="button" class="main" data-q="next" id="qnext">${bi('nextq')}</button></div>`:''}`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q],button[data-ans]');if(!b)return;
+  if(b.dataset.ans!=null){const Q=state.quiz,q=Q.qs[Q.i];if(q.ans!==null)return;q.ans=q.opts[+b.dataset.ans];pane();const n=$('qnext');if(n)n.focus();if(q.ans===q.right)speak(q.right,Q.l2);return}
+  const a=b.dataset.q,id=S[state.seq].id;
+  if(a==='setup'){state.view='quizset';steps();pane()}
+  else if(a==='all'){state.sel[id]=pool(state.seq).map(x=>x.id);save();pane()}
+  else if(a==='none'){state.sel[id]=[];save();pane()}
+  else if(a==='go'){const sel=selOf(state.seq);startQuiz(pool(state.seq).filter(x=>sel.includes(x.id)))}
+  else if(a==='next'){state.quiz.i++;pane()}
+  else if(a==='redowrong'){startQuiz(state.quiz.qs.filter(q=>q.ans!==q.right).map(q=>q.it))}
+  else if(a==='redo'){const sel=selOf(state.seq);startQuiz(pool(state.seq).filter(x=>sel.includes(x.id)))}
+  else if(a==='back'){state.view='step';state.quiz=null;steps();pane()}
+});
+document.addEventListener('change',e=>{
+  const c=e.target.closest('input[data-qi]');if(!c)return;
+  const id=S[state.seq].id,cur=selOf(state.seq).filter(x=>x!==c.dataset.qi);
+  if(c.checked)cur.push(c.dataset.qi);state.sel[id]=cur;save();
+  const g=document.querySelector('button[data-q="go"]');if(g){g.innerHTML=bi('go',{a:cur.length});g.disabled=!cur.length}
+});
+const MODS=[
+ {id:'chambre',w:w('la chambre','the bedroom','das Schlafzimmer','el dormitorio','sovrummet'),on:true},
+ {id:'sdb',w:w('la salle de bain','the bathroom','das Badezimmer','el baño','badrummet')},
+ {id:'cuisine',w:w('la cuisine','the kitchen','die Küche','la cocina','köket')},
+ {id:'bureau',w:w('le bureau','the office','das Büro','la oficina','kontoret')},
+ {id:'gare',w:w('la gare','the station','der Bahnhof','la estación','stationen')}
+];
+let pic='';
+function homeView(){
+  const a=state.a,t=state.tg;
+  $('tag').innerHTML=`<span>${esc(U.tagline[a])}</span><span>${esc(U.tagline[t])}</span>`;
+  const hb=k=>`${esc(U[k][a])}<span class="bi">${esc(U[k][t])}</span>`;
+  $('ddal').innerHTML=hb('mylang');$('ddtl').innerHTML=hb('learn');
+  $('enter').innerHTML=hb('enter');
+  if(!pic){const sv=document.querySelector('#scene svg');if(sv){const c=sv.cloneNode(true);c.removeAttribute('role');c.setAttribute('aria-hidden','true');c.querySelectorAll('[tabindex],[id]').forEach(e=>{e.removeAttribute('tabindex');if(!e.closest('defs'))e.removeAttribute('id')});c.querySelectorAll('text').forEach(e=>e.remove());c.querySelectorAll('.obj').forEach(e=>{e.removeAttribute('class');e.removeAttribute('data-k');e.removeAttribute('role');e.removeAttribute('aria-label')});pic=c.outerHTML}}
+  $('mods').innerHTML=MODS.map(m=>`<button type="button" class="mod" ${m.on?'data-enter="1"':'disabled'}><div class="pic">${m.on?pic:esc(U.soon[a])+' · '+esc(U.soon[t])}</div><div class="tx">${esc(cap(m.w[a]))}<span class="bi">${esc(cap(m.w[t]))}</span></div></button>`).join('');
+}
+function route(){
+  const inApp=location.hash==='#lever';
+  $('home').hidden=inApp;$('app').hidden=!inApp;
+  document.title=inApp?S[state.seq].n[L1()]:U.tagline[state.a];
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-enter],[data-home]');if(!b)return;
+  location.hash=b.dataset.enter?'lever':'accueil';
+});
+const HIDE={pane:false,seq:false};
+function applyHide(){
+  $('panec').classList.toggle('gone',HIDE.pane);$('seqc').classList.toggle('gone',HIDE.seq);
+  const solo=HIDE.pane&&HIDE.seq;document.body.classList.toggle('solo',solo);
+  if(solo)mark([]);
+}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-wx]');if(w){HIDE[w.dataset.wx]=true;applyHide();if(!HIDE.pane||!HIDE.seq)return;$('restore').focus();return}
+  if(e.target.closest('[data-restore]')){HIDE.pane=HIDE.seq=false;applyHide();pane();}
+});
+function closeObj(){
+  if(state.view!=='obj')return false;
+  if(!state.obj.includes('/'))state.flip=false;
+  const segs=state.obj.split('/');
+  if(segs.length>1)state.obj=segs.slice(0,-1).join('/');else{state.view='step';steps()}
+  pane();return true;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeObj();else if(e.target.closest('[data-flip]')){state.flip=!state.flip;const f=$('kf'),q=f?f.value:'';pane();const g=$('kf');if(g&&q){g.value=q;g.dispatchEvent(new Event('input',{bubbles:true}))}}});
+document.addEventListener('input',e=>{if(e.target.id!=='kf')return;const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#kl button').forEach(b=>b.hidden=!!q&&!b.dataset.f.includes(q))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.ddl:not([hidden])')&&!e.target.closest('input'))closeObj()});
+const PLAY={on:false,run:0};
+function browserP(text,lang){
+  return new Promise(res=>{
+    try{
+      const vs=speechSynthesis.getVoices(),code=VOICE[lang].toLowerCase(),nl=v=>v.lang.replace('_','-').toLowerCase();
+      const v=vs.find(v=>nl(v)===code&&/google|natural|neural|premium|enhanced/i.test(v.name))||vs.find(v=>nl(v)===code)||vs.find(v=>nl(v).startsWith(lang+'-'));
+      if(!v){toast('novoice',lang);setTimeout(res,1200);return}
+      const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);
+    }catch(e){res()}
+  });
+}
+async function sayP(text,lang){
+  if(TTS){try{await TTS.speak(text,{language:VOICE[lang]});return}catch(e){if(e&&e.code==='viewer_stopped')throw e;if(e&&e.code==='not_granted')TTS=null}}
+  await browserP(text,lang);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stopPlay(){if(!PLAY.on)return;PLAY.on=false;PLAY.run++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('#steps li.play').forEach(l=>l.classList.remove('play'));header()}
+async function playAll(){
+  const run=++PLAY.run;PLAY.on=true;$('nextpage').classList.remove('glow');
+  const a=[state.a,state.tg].includes(state.pl)?state.pl:state.tg;
+  state.aFirst=(a===state.a);save();render();
+  const sq=S[state.seq];
+  try{
+    for(let i=0;i<sq.s.length;i++){
+      if(run!==PLAY.run)return;
+      state.step=i;state.view='step';steps();pane();
+      const li=document.querySelectorAll('#steps li')[i];if(li){li.classList.add('play');li.scrollIntoView({block:'nearest'})}
+      await sayP(sq.s[i].t[a],a);if(run!==PLAY.run)return;await wait(900);
+    }
+  }catch(e){}
+  if(run!==PLAY.run)return;
+  PLAY.on=false;header();steps();
+  const n=$('nextpage');n.classList.add('glow');n.scrollIntoView({block:'nearest'});n.focus();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-play]')){PLAY.on?stopPlay():playAll();return}
+  if(e.target.closest('[data-nextpage]')){stopPlay();$('nextpage').classList.remove('glow');if(state.seq<S.length-1){state.seq++;state.step=0;state.view='step';render()}else location.hash='accueil';return}
+  if(PLAY.on&&e.target.closest('[data-step],[data-seq],[data-home],.obj'))stopPlay();
+});
+window.addEventListener('hashchange',stopPlay);
+let DICT=null,dictBusy=false;
+async function loadDict(){
+  if(!isFrEn()||DICT||dictBusy)return;dictBusy=true;
+  try{const r=await fetch('dict-fr-en.json');if(r.ok)DICT=await r.json()}catch(e){}
+  dictBusy=false;
+}
+const norm=v=>v.toLowerCase().trim().replace(/^(le |la |les |l'|l’|un |une |des |the |an |a |to )/,'').trim();
+function lookup(v,from){
+  if(!DICT)return[];const m=from==='fr'?DICT.fe:DICT.ef,k=norm(v);
+  return m[k]||m[k.replace(/(s|x)$/,'')]||[];
+}
+function suggest(src){
+  const box=$('sug');if(!box)return;
+  const dstId=src.id==='a1'?'a2':'a1',dst=$(dstId),from=src.id==='a1'?L1():L2(),to=src.id==='a1'?L2():L1(),v=src.value.trim();
+  if(!v||dst.value.trim()){box.innerHTML='';return}
+  if(!['fr','en'].includes(from)||!['fr','en'].includes(to)){box.innerHTML=`<p class="note">${bi('nodict')}</p>`;return}
+  if(!DICT){loadDict().then(()=>{if(DICT&&src.isConnected)suggest(src)});return}
+  const r=lookup(v,from);
+  box.innerHTML=r.length?`<p class="note" style="width:100%">${bi('sug')}</p>`+r.map(x=>`<button type="button" data-fill="${dstId}" data-v="${esc(x)}">${esc(x)}</button>`).join(''):`<p class="note">${bi('nores')}</p>`;
+}
+let sugT=0;
+document.addEventListener('input',e=>{if(e.target.id==='a1'||e.target.id==='a2'){clearTimeout(sugT);const t=e.target;sugT=setTimeout(()=>suggest(t),180)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-fill]');if(!b)return;const i=$(b.dataset.fill);if(i){i.value=b.dataset.v;i.focus()}$('sug').innerHTML=''});
+function render(){header();steps();pane();loadDict()}
+function openObj(k){if(HIDE.pane){HIDE.pane=false;applyHide()}if(!k.includes('/')&&state.obj!==k)state.flip=false;state.view='obj';state.obj=k;steps();pane()}
+function goStep(i){const n=S[state.seq].s.length;state.step=(i+n)%n;state.view='step';steps();pane()}
+
+document.querySelectorAll('.obj').forEach(g=>{
+  g.setAttribute('aria-label',O[g.dataset.k].w.fr);
+  g.addEventListener('click',()=>openObj(g.dataset.k));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openObj(g.dataset.k)}});
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.say){const l=b.dataset.say,t=b.dataset.txt;state.pl=l;save();if(l!==L1()){state.aFirst=(l===state.a);save();render()}speak(t,l)}
+  else if(b.dataset.seq){state.seq=+b.dataset.seq;state.step=0;state.view='step';render()}
+  else if(b.dataset.step){goStep(+b.dataset.step)}
+  else if(b.dataset.obj){openObj(b.dataset.obj)}
+  else if(b.dataset.go){const [q,s]=b.dataset.go.split('-').map(Number);state.seq=q;state.step=s;state.view='step';render()}
+  else if(b.dataset.swap){state.aFirst=!state.aFirst;save();render()}
+  else if(b.dataset.exit){state.view='exit';steps();pane()}
+  else if(b.dataset.back){state.view='step';steps();pane()}
+});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function putWord(m){if(db){db.doc('mots/'+m.id).set(m).catch(()=>{})}else keepLocal()}
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form.add');if(!f)return;e.preventDefault();
+  if(f.dataset.add){
+    const v1=$('a1').value.trim(),v2=$('a2').value.trim();if(!v1)return;
+    const m={id:uid(),p:f.dataset.add,fr:'',tr:{},t:Date.now()};
+    [[L1(),v1],[L2(),v2]].forEach(([l,v])=>{if(!v)return;if(l==='fr')m.fr=v;else m.tr[l]=v});
+    MINE.push(m);putWord(m);pane();const a=$('a1');if(a)a.focus();
+  }else if(f.dataset.tr){
+    const m=MINE.find(x=>x.id===f.dataset.tr),tx=$('trx').value.trim();if(!m||!tx)return;
+    const l=f.dataset.l;if(l==='fr')m.fr=tx;else m.tr=Object.assign({},m.tr,{[l]:tx});putWord(m);pane();
+  }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]');if(!b)return;
+  const path=b.dataset.del,id=path.split('/').pop().slice(2);
+  const gone=MINE.filter(m=>m.id===id||m.p===path||m.p.startsWith(path+'/'));
+  MINE=MINE.filter(m=>!gone.includes(m));
+  if(db)gone.forEach(m=>db.doc('mots/'+m.id).delete().catch(()=>{}));else keepLocal();
+  state.obj=path.split('/').slice(0,-1).join('/');pane();
+});
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const d=await window.claude.use('db');if(!d)return;
+    db=d;
+    db.collection('mots').onSnapshot(s=>{
+      if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      MINE=s.docs.map(x=>Object.assign({},x.data()));
+      const f=document.activeElement&&document.activeElement.closest('#pane form');
+      if(state.view==='obj'&&!f)pane();
+    },()=>{});
+    if(state.view==='obj')pane();
+  }catch(e){}
+})();
+function closeDD(){document.querySelectorAll('.ddl').forEach(d=>d.hidden=true);document.querySelectorAll('.ddb').forEach(b=>b.setAttribute('aria-expanded','false'))}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-dd],[data-pick],[data-first]');
+  if(!t){closeDD();return}
+  if(t.dataset.dd){const l=$(t.dataset.dd==='a'?'ddla':'ddlt'),open=l.hidden;closeDD();if(open){l.hidden=false;t.setAttribute('aria-expanded','true');const s=l.querySelector('[aria-selected=true]');if(s)s.focus()}}
+  else if(t.dataset.pick){state[t.dataset.pick]=t.dataset.v;state.pl=null;if(t.dataset.pick==='a')state.aFirst=true;closeDD();save();render();$(t.dataset.pick==='a'?'dda':'ddt').focus()}
+  else if(t.dataset.first){state.aFirst=t.dataset.first===state.a;save();render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDD()});
+$('prev').addEventListener('click',()=>goStep(state.step-1));
+$('next').addEventListener('click',()=>goStep(state.step+1));
+document.addEventListener('keydown',e=>{if(e.target.closest('select,input,.ddl'))return;if(e.key==='ArrowRight')goStep(state.step+1);if(e.key==='ArrowLeft')goStep(state.step-1)});
+render();route();
+}
+</script>
+</body>
+</html>
