@@ -3,542 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le lever</title>
-<meta name="claude:search" content="Une page d'accueil où l'on choisit sa langue et la langue à apprendre, puis une scène de chambre dessinée et cliquable pour apprendre le vocabulaire du réveil, avec la traduction dans une autre langue. On clique sur le lit, le réveil, les rideaux ou l'armoire pour voir le mot dans les deux langues et l'écouter, et on suit des séquences de gestes comme se lever ou mettre ses chaussettes. Chaque objet s'ouvre sur son contenu, comme l'armoire et ses vêtements, et on peut y ajouter ses propres mots. Dans l'esprit d'un jeu point-and-click et d'un imagier bilingue.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>La chambre</title>
+<meta name="claude:search" content="Méthode d'apprentissage du vocabulaire par les gestes du quotidien, en cinq langues. Une page d'accueil où l'on choisit sa langue et la langue à apprendre, puis une chambre dessinée et cliquable : chaque objet s'ouvre sur son contenu, quatre séquences de gestes se lisent à voix haute et se terminent par un quiz. Dans l'esprit d'un imagier bilingue et d'un jeu point-and-click.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff7ef,#0f1630);--ink:light-dark(#1b2240,#eef0fa);--band:#23356e;--card:light-dark(#ffffff,#1a2348);--line:light-dark(#ecdccb,#2c376a);--acc:#ff7a59;--soft:light-dark(#ffe7dc,#3a2a3a);--mute:light-dark(#5d6380,#b5bad6)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
-button,select{font:inherit;min-height:44px;border-radius:12px;cursor:pointer}
-button:focus-visible,select:focus-visible,.obj:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<style>
-header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 18px}
-.top{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
-#t1{font-size:clamp(34px,6vw,52px)}
-#t2{font-family:Fredoka,sans-serif;font-weight:500;font-size:clamp(20px,3vw,26px);color:#ffc7b6;margin-top:6px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.ctl{align-items:flex-end}
-.dd{position:relative;display:flex;flex-direction:column;gap:4px}
-.ddlab{font-size:13px;color:#d6dcf5;line-height:1.2}
-.ddb{display:flex;align-items:center;gap:8px;font-weight:700}
-.ddb::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin:5px 0 0 2px}
-.ddl{position:absolute;top:100%;right:0;margin-top:6px;z-index:20;background:#fff;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:grid;gap:2px;min-width:170px}
-.ddl[hidden]{display:none}
-.ddl button{display:flex;align-items:center;gap:10px;background:#fff;color:#1b2240;border:0;padding:0 10px;text-align:start;font-weight:700}
-.ddl button:hover,.ddl button[aria-selected=true]{background:#ffe7dc}
-.ddl button:disabled{opacity:.35;cursor:default}
-.flag{width:28px;height:19px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
-.seg{display:flex;border:2px solid #7f8fc6;border-radius:12px;overflow:hidden}
-.ctl .seg button{border-radius:0;background:transparent;color:#fff;display:flex;align-items:center;gap:8px;font-weight:700}
-.ctl .seg button[aria-pressed=true]{background:#fff;color:#1b2240}
-.ctl button,.tabs button{padding-block:4px;line-height:1.2}
-.ctl select,.ctl button{background:#fff;color:#1b2240;border:0;padding:0 14px;font-size:16px}
-.ctl button.ghost{background:transparent;color:#fff;border:2px solid #7f8fc6}
-.tabs{max-width:1240px;margin:16px auto 0;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
-.tabs button{flex:none;background:#33478a;color:#fff;border:0;padding:0 16px;font-weight:700}
-.tabs button[aria-pressed=true]{background:var(--acc);color:#1b0f0a}
-header,#home{--hb:light-dark(#a9bbe1,#2b3663);--hi:light-dark(#1f2a52,#dde2f3);--hm:light-dark(#3c4874,#b0b9da);--hs:light-dark(#9c3e2b,#f0a893);--cb:light-dark(#eef2fa,#36416f);--cd:light-dark(#8599c8,#56629a);--tb:light-dark(#cbd6f0,#3c4878);background:var(--hb);color:var(--hi)}
-#t2{color:var(--hs)}
-.ddlab{color:var(--hm)}
-.ctl .ddb,.ctl button.ghost{background:var(--cb);color:var(--hi);border:1px solid var(--cd)}
-.ddl{background:var(--cb);border:1px solid var(--cd);box-shadow:0 8px 24px rgba(30,40,80,.18)}
-.ddl button{background:transparent;color:var(--hi)}
-.ddl button:hover,.ddl button[aria-selected=true]{background:light-dark(#e6ecf8,#3a4570)}
-.seg{border:1px solid var(--cd);background:var(--cb)}
-.ctl .seg button{color:var(--hm)}
-.ctl .seg button[aria-pressed=true]{background:light-dark(#b9c8e8,#56629a);color:var(--hi)}
-.tabs button{background:var(--tb);color:var(--hi)}
-.tabs button[aria-pressed=true]{background:light-dark(#f2b3a0,#8a4a3c);color:light-dark(#3a1a10,#fbe4dc)}
-</style>
-<style>
-#home{min-height:100%;padding:clamp(28px,5vw,64px) max(4vw,16px) 48px;position:relative;overflow:hidden;background:linear-gradient(165deg,light-dark(#bccbec,#2f3b6b) 0%,light-dark(#a9bbe1,#2b3663) 55%,light-dark(#97acdb,#252f58) 100%)}
-#home::before{content:"";position:absolute;width:min(70vw,620px);aspect-ratio:1;right:-12%;top:-28%;border-radius:50%;background:radial-gradient(circle,light-dark(#ffd8c4,#6b3d3a) 0%,light-dark(rgba(255,190,160,.55),rgba(120,70,70,.35)) 45%,transparent 70%);pointer-events:none}
-#home .in2{position:relative}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-.hfig{margin:0;position:relative;padding:22px 10px}
-.hfig .frame{border-radius:22px;overflow:hidden;transform:rotate(-2deg);box-shadow:0 18px 40px light-dark(rgba(31,42,82,.28),rgba(0,0,0,.5)),0 0 0 6px light-dark(#fff,#3a4675)}
-.hfig .frame svg{display:block;width:100%;height:auto}
-.hchip{position:absolute;background:light-dark(#fff,#36416f);color:var(--hi);border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;line-height:1.2;box-shadow:0 8px 20px rgba(31,42,82,.22);animation:fl 5s ease-in-out infinite}
-.hchip .bi{color:var(--hs);opacity:1;font-weight:700}
-.hchip.c1{left:42%;top:-2%}.hchip.c2{right:-6px;top:42%;animation-delay:-1.6s}.hchip.c3{right:24%;bottom:-2%;animation-delay:-3.2s}
-@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-#enter{box-shadow:0 10px 24px rgba(180,70,40,.35);display:inline-flex;align-items:center;gap:14px;transition:transform .15s}
-#enter:hover{transform:translateY(-2px)}
-#enter svg{width:34px;height:18px;flex:none}
-.mod{box-shadow:0 6px 16px rgba(31,42,82,.14);transition:transform .15s,box-shadow .15s}
-.mod:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(31,42,82,.24)}
-#home .in2{max-width:1240px;margin:auto}
-#tag{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(26px,4.5vw,45px);line-height:1.1;margin:0;max-width:22ch}
-#tag span{display:block}
-#tag span+span{color:var(--hs);margin-top:.25em}
-#home .ctl{justify-content:flex-start;margin-top:32px;gap:14px 22px}
-#home .ddl{left:0;right:auto}
-#enter{margin-top:28px;background:var(--acc);color:#1b0f0a;border:0;padding:8px 26px;font-size:20px;font-weight:800;line-height:1.2;min-height:56px}
-#enter .bi{font-size:14px}
-.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;margin-top:40px}
-.mod{display:block;width:100%;text-align:start;background:var(--cb);color:var(--hi);border:1px solid var(--cd);border-radius:16px;padding:0;overflow:hidden;min-height:0}
-.mod .pic{aspect-ratio:800/520;background:light-dark(#c3d0ee,#3a4675);display:grid;place-items:center;color:var(--hm);font-size:14px}
-.mod .pic svg{width:100%;height:100%;display:block;pointer-events:none}
-.mod .tx{padding:10px 14px 12px;font-weight:800}
-.mod .tx .bi{font-weight:400}
-.mod:disabled{cursor:default;opacity:.75}
-#app[hidden],#home[hidden]{display:none}
-</style>
 <section id="home">
-  <div class="in2">
-    <div class="hero"><div>
-    <h1 id="tag"><span>Associe tes gestes du quotidien à ton vocabulaire</span><span>Associate your daily actions with your vocabulary</span></h1>
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <h1 id="tag"><span>Associe tes gestes du quotidien à ton vocabulaire</span></h1>
     <div class="ctl">
-      <div class="dd"><span class="ddlab" id="ddal">Ma langue</span><button type="button" class="ddb" id="dda" data-dd="a" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddl" id="ddla" role="listbox" hidden></div></div>
-      <div class="dd"><span class="ddlab" id="ddtl">Langue à apprendre</span><button type="button" class="ddb" id="ddt" data-dd="tg" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddl" id="ddlt" role="listbox" hidden></div></div>
+     <div class="dd"><span class="ddlab" id="la"></span><button type="button" class="ddb" id="ba" data-dd="a" aria-haspopup="listbox"></button><div class="ddl" id="pa" role="listbox" hidden></div></div>
+     <div class="dd"><span class="ddlab" id="lt"></span><button type="button" class="ddb" id="bt" data-dd="tg" aria-haspopup="listbox"></button><div class="ddl" id="pt" role="listbox" hidden></div></div>
     </div>
-    <button type="button" id="enter" data-enter="1">Entrer dans la chambre</button>
-    </div><figure class="hfig" id="hfig" aria-hidden="true"></figure></div>
-    <div class="mods" id="mods"></div>
+    <button type="button" id="enter" data-go="lever"></button>
+   </div>
+   <figure class="hfig" aria-hidden="true"><div class="frame" id="hpic"></div></figure>
   </div>
+  <div class="mods" id="mods"></div>
+ </div>
 </section>
+
 <div id="app" hidden>
 <header>
-  <div class="top">
-    <div><h1 id="t1">Le lever</h1><div id="t2">Getting up</div></div>
-    <div class="ctl">
-      <button id="mineb" class="ghost" type="button" data-mine="1">Mes mots</button>
-      <button id="homeb" class="ghost" type="button" data-home="1">Accueil</button>
-      <input type="file" id="impf" accept=".txt,.tsv,text/plain" hidden>
-    </div>
-  </div>
-  <div class="tabs" id="tabs" role="group" aria-label="Séquences"></div>
+ <div class="top">
+  <div><h1 id="t1">The bedroom</h1><div id="t2">La chambre</div></div>
+  <div class="hbtn"><button type="button" id="bm" data-view="mine"></button><button type="button" id="bh" data-go="accueil"></button></div>
+ </div>
+ <div class="tabs" id="tabs"></div>
 </header>
-
-<style>
-main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
-.scene{border-radius:18px;overflow:hidden;background:#f6dcc4;box-shadow:0 2px 0 var(--line)}
-.scene svg{display:block;width:100%;height:auto}
-.obj{cursor:pointer}
-.obj:hover>*:not(text),.obj.on>*:not(text){stroke:var(--acc);stroke-width:3}
-.lbl{font:700 15px Nunito,sans-serif;fill:#1b2240;stroke:#fff;stroke-width:4px;paint-order:stroke;text-anchor:middle;pointer-events:none}
-.nolab .lbl{display:none}
-.hint{font-size:14px;color:var(--mute);margin:8px 2px 0}
-aside{display:flex;flex-direction:column;gap:16px}
-.closable{position:relative;padding-top:46px}
-.wx{position:absolute;top:8px;right:8px;width:38px;height:38px;min-height:0;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;padding:0}
-.wx svg{width:18px;height:18px}
-.gone{display:none!important}
-#restore{position:fixed;right:16px;bottom:16px;z-index:6;width:56px;height:56px;min-height:0;border-radius:50%;background:var(--acc);color:#1b0f0a;border:0;display:none;place-items:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-#restore svg{width:28px;height:28px}
-body.solo #restore{display:grid}
-body.solo header,body.solo .hint,body.solo aside{display:none}
-body.solo main{grid-template-columns:minmax(0,1fr);padding-bottom:16px}
-body.solo .scene{max-width:calc((100vh - 40px)*800/520);margin:auto;width:100%}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.w1{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(26px,3.6vw,36px);line-height:1.1}
-.w2{font-family:Fredoka,sans-serif;font-weight:500;font-size:22px;color:var(--acc);margin-top:4px}
-.kind{font-size:14px;color:var(--mute);margin-bottom:6px}
-.say{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.say button,.chips button,.nav button{background:var(--soft);color:var(--ink);border:0;padding:0 14px;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.in{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.in button{width:100%;text-align:start;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:12px}
-.in small{display:block;color:var(--mute)}
-.exit{margin-top:14px;background:var(--acc);color:#1b0f0a;border:0;padding:0 18px;font-weight:800}
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:14px;margin-bottom:6px;color:var(--mute)}
-.crumb button{min-height:32px;background:none;border:0;color:var(--acc);padding:0 4px;font-weight:800}
-h3{font-size:18px;margin-top:18px}
-.kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.kids button{background:var(--soft);color:var(--ink);border:2px solid transparent;padding:3px 10px;min-height:36px;border-radius:10px;text-align:start;font-weight:700;font-size:15px;line-height:1.2}
-.kids.list{max-height:230px;overflow-y:auto;align-content:flex-start;padding:2px}
-.kids button[hidden]{display:none}
-#kf{width:100%;font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:8px;background:var(--bg);color:var(--ink)}
-.lh{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.flipb{display:flex;align-items:center;gap:6px;text-align:start}
-.flipb svg{width:20px;height:20px;flex:none}
-.flipb[aria-pressed=true]{background:var(--acc);color:#1b0f0a}
-.phead{display:flex;align-items:flex-start;gap:8px}.phead nav{flex:1}
-.xb{flex:none;background:var(--soft);color:var(--ink);border:0;padding:2px 12px;min-height:36px;font-weight:700;font-size:14px;line-height:1.15}
-.kids button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.kids button.mine{border:2px dashed var(--acc)}
-.kids button.box{border-color:var(--line)}
-form.add{display:grid;gap:8px;margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
-form.add input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)}
-form.add button{background:var(--acc);color:#1b0f0a;border:0;padding:0 16px;font-weight:800}
-@media(max-width:520px){form.add{grid-template-columns:minmax(0,1fr)}}
-.phrase{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft)}
-.p1{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(22px,3vw,28px);line-height:1.15}
-.p2{font-family:Fredoka,sans-serif;font-weight:500;font-size:20px;color:var(--acc);margin-top:4px}
-.phrase .say button{background:var(--card)}
-.bi{display:block;font-size:13px;font-weight:400;opacity:.78;line-height:1.25}
-button .bi{margin-top:1px}
-h3 .bi,h2 .bi{font-family:Nunito,sans-serif;font-size:14px}
-.note a{color:var(--acc)}
-.nextp{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:16px;background:var(--acc);color:#1b0f0a;border:0;border-radius:14px;padding:10px 18px;font-weight:800;font-size:17px;text-align:start;line-height:1.2}
-.nextp .arr{width:60px;height:30px;flex:none}
-.nextp.glow{box-shadow:0 0 0 5px light-dark(#ffd2c4,#6b3326)}
-.in li.play button{border-color:var(--acc);background:var(--soft)}
-.opts{display:grid;gap:8px;margin-top:12px}
-.opts button{text-align:start;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:8px 14px;font-weight:700}
-.opts button.ok{border-color:#2e9d5b;background:light-dark(#e3f6ea,#173a26)}
-.opts button.ko{border-color:#d64545;background:light-dark(#fde5e5,#3e1a1a)}
-.chk{display:grid;gap:6px;margin-top:8px}
-.chk label{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
-.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc);flex:none}
-.chk small{display:block;color:var(--mute)}
-.qbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.qbar button{background:var(--soft);color:var(--ink);border:0;padding:0 14px;font-weight:700}
-.qbar button.main{background:var(--acc);color:#1b0f0a}
-.score{font-family:Fredoka,sans-serif;font-size:clamp(30px,5vw,44px);font-weight:600;color:var(--acc)}
-.note{font-size:13px;color:var(--mute);margin:6px 0 0}
-.del{margin-top:14px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px}
-@media(max-width:860px){main{padding-bottom:50vh}#panec{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;max-height:46vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 32px rgba(0,0,0,.28);border:2px solid var(--acc)}#pane .w1{font-size:24px}#pane .w2{font-size:19px}#pane .say{margin-top:10px}}
-</style>
 <main>
-  <div>
-    <div class="scene" id="scene">
-      <svg viewBox="0 0 800 520" role="img" aria-label="Chambre : une personne en pyjama assise au bord du lit se frotte les yeux">
-        <defs>
-          <linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#f3d6bd"/><stop offset=".65" stop-color="#fbe6d2"/><stop offset="1" stop-color="#f1d2b7"/></linearGradient>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6e8"/><stop offset="1" stop-color="#ffc9a3"/></linearGradient>
-          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfeefa"/><stop offset="1" stop-color="#a9c6df"/></linearGradient>
-        </defs>
-        <rect width="800" height="430" fill="url(#wall)"/>
-        <path d="M430 210 L610 210 L700 430 L340 430 Z" fill="#fff3e4" opacity=".55"/>
-        <rect y="430" width="800" height="90" fill="#c48a5c"/>
-        <path d="M0 455H800M0 485H800" stroke="#b07a4f" stroke-width="2"/>
-        <ellipse cx="420" cy="482" rx="130" ry="22" fill="#7da0c9"/>
-        <ellipse cx="505" cy="418" rx="200" ry="14" fill="#000" opacity=".12"/>
-
-        <g class="obj" data-k="armoire" tabindex="0" role="button">
-          <rect x="12" y="84" width="166" height="16" rx="3" fill="#8c5634"/>
-          <rect x="20" y="98" width="150" height="330" rx="4" fill="#a86d45"/>
-          <rect x="20" y="98" width="20" height="330" fill="#94603b"/>
-          <rect x="32" y="112" width="56" height="300" rx="4" fill="#b47a50"/>
-          <rect x="102" y="112" width="56" height="300" rx="4" fill="#b47a50"/>
-          <rect x="84" y="250" width="5" height="28" rx="2" fill="#e8c27a"/><rect x="101" y="250" width="5" height="28" rx="2" fill="#e8c27a"/>
-          <rect x="26" y="428" width="14" height="6" fill="#6e4329"/><rect x="150" y="428" width="14" height="6" fill="#6e4329"/>
-        </g>
-
-        <g class="obj" data-k="porte" tabindex="0" role="button">
-          <rect x="190" y="130" width="85" height="300" fill="#dcb98f"/>
-          <rect x="202" y="146" width="61" height="110" rx="3" fill="#e7c9a3"/>
-          <rect x="202" y="272" width="61" height="140" rx="3" fill="#e7c9a3"/>
-          <circle cx="263" cy="285" r="6" fill="#c9a05a"/>
-        </g>
-
-        <g class="obj" data-k="miroir" tabindex="0" role="button">
-          <ellipse cx="337" cy="152" rx="24" ry="48" fill="url(#glass)" stroke="#c8a35a" stroke-width="5"/>
-          <path d="M325 125 L335 112 M323 140 L340 118" stroke="#fff" stroke-width="3" opacity=".8"/>
-        </g>
-
-        <g class="obj" data-k="fenetre" tabindex="0" role="button">
-          <rect x="430" y="55" width="180" height="150" fill="url(#sky)" stroke="#fff" stroke-width="6"/>
-          <circle cx="565" cy="172" r="20" fill="#ffd27a"/>
-          <path d="M440 120 Q470 110 500 122 Q520 114 540 124" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-          <path d="M520 55V205M430 130H610" stroke="#fff" stroke-width="6"/>
-          <rect x="422" y="203" width="196" height="9" rx="2" fill="#fff"/>
-        </g>
-
-        <g class="obj" data-k="rideaux" tabindex="0" role="button">
-          <path d="M392 42H648" stroke="#5a3b2a" stroke-width="5" stroke-linecap="round"/>
-          <path d="M400 44 C415 100 395 170 415 234 L458 234 C442 170 464 100 452 44 Z" fill="#e46d55"/>
-          <path d="M420 50 C430 110 418 170 432 230" stroke="#c9553f" stroke-width="3" fill="none"/>
-          <path d="M590 44 C578 100 600 170 584 234 L627 234 C646 170 626 100 642 44 Z" fill="#e46d55"/>
-          <path d="M618 50 C608 110 620 170 606 230" stroke="#c9553f" stroke-width="3" fill="none"/>
-        </g>
-
-        <g class="obj" data-k="lit" tabindex="0" role="button">
-          <rect x="330" y="228" width="350" height="92" rx="16" fill="#8a5a3b"/>
-          <rect x="344" y="240" width="322" height="70" rx="10" fill="#9b6845"/>
-          <rect x="315" y="345" width="380" height="40" rx="6" fill="#9b6845"/>
-          <rect x="325" y="384" width="14" height="30" fill="#7a4c30"/><rect x="671" y="384" width="14" height="30" fill="#7a4c30"/>
-        </g>
-        <g class="obj" data-k="drap" tabindex="0" role="button">
-          <rect x="320" y="298" width="370" height="52" rx="9" fill="#fbfbf7"/>
-          <path d="M320 336H690" stroke="#e3e3dc" stroke-width="3"/>
-        </g>
-        <g class="obj" data-k="oreiller" tabindex="0" role="button">
-          <ellipse cx="612" cy="296" rx="52" ry="19" fill="#ffffff"/>
-          <path d="M572 296 Q612 288 652 296" stroke="#e4e4ea" stroke-width="3" fill="none"/>
-        </g>
-        <g class="obj" data-k="couette" tabindex="0" role="button">
-          <path d="M498 302 C540 286 610 294 692 306 L694 352 C640 366 560 362 502 350 C488 334 490 316 498 302 Z" fill="#9cc3e6"/>
-          <path d="M520 318 C560 312 600 322 640 316 M530 338 C570 332 620 344 670 336" stroke="#7ea9d2" stroke-width="3" fill="none"/>
-        </g>
-
-        <g class="obj" data-k="chevet" tabindex="0" role="button">
-          <rect x="700" y="330" width="85" height="92" rx="4" fill="#b07a52"/>
-          <rect x="708" y="348" width="69" height="30" rx="3" fill="#bf8a60"/>
-          <circle cx="742" cy="363" r="4" fill="#e8c27a"/>
-        </g>
-        <g class="obj" data-k="lampe" tabindex="0" role="button">
-          <rect x="708" y="318" width="26" height="12" rx="3" fill="#5a6b8c"/>
-          <rect x="719" y="284" width="4" height="34" fill="#5a6b8c"/>
-          <path d="M700 290 H742 L734 258 H708 Z" fill="#ffd9a0"/>
-        </g>
-        <g class="obj" data-k="reveil" tabindex="0" role="button">
-          <circle cx="754" cy="298" r="6" fill="#c9443a"/><circle cx="778" cy="298" r="6" fill="#c9443a"/>
-          <circle cx="766" cy="313" r="16" fill="#e8574a"/>
-          <circle cx="766" cy="313" r="11" fill="#fff"/>
-          <path d="M766 313V305M766 313L772 316" stroke="#1b2240" stroke-width="2" stroke-linecap="round"/>
-          <path d="M790 296l8-6M792 306l9 0M744 296l-8-6" stroke="#e8574a" stroke-width="3" stroke-linecap="round"/>
-        </g>
-
-        <g class="obj" data-k="chaussettes" tabindex="0" role="button">
-          <path d="M540 452H554V474H574Q582 486 570 492H546Q536 490 540 478Z" fill="#f2f2f2"/>
-          <path d="M540 460H554M540 467H554" stroke="#e46d55" stroke-width="4"/>
-          <path d="M586 456H600V478H620Q628 490 616 496H592Q582 494 586 482Z" fill="#f2f2f2"/>
-          <path d="M586 464H600M586 471H600" stroke="#e46d55" stroke-width="4"/>
-        </g>
-
-        <g class="obj" data-k="moi" tabindex="0" role="button">
-          <rect x="384" y="365" width="26" height="92" rx="10" fill="#4e6fb4"/>
-          <rect x="418" y="365" width="26" height="92" rx="10" fill="#4e6fb4"/>
-          <ellipse cx="396" cy="462" rx="18" ry="8" fill="#f1c7a5"/><ellipse cx="432" cy="462" rx="18" ry="8" fill="#f1c7a5"/>
-          <rect x="376" y="336" width="76" height="34" rx="14" fill="#5b7fc4"/>
-          <path d="M380 248 Q412 238 444 248 L452 346 Q414 356 374 346 Z" fill="#5b7fc4"/>
-          <path d="M392 246V350M412 242V352M432 246V350" stroke="#7d9ad3" stroke-width="5"/>
-          <path d="M383 254 Q358 300 372 340" stroke="#5b7fc4" stroke-width="17" fill="none" stroke-linecap="round"/>
-          <circle cx="373" cy="344" r="9" fill="#f1c7a5"/>
-          <circle cx="410" cy="212" r="30" fill="#f1c7a5"/>
-          <path d="M380 206 Q380 174 410 177 Q442 175 442 208 Q432 192 421 199 Q411 186 399 198 Q390 191 380 206 Z" fill="#6b4a33"/>
-          <path d="M393 213 q6 5 12 0" stroke="#3a2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <ellipse cx="408" cy="230" rx="5" ry="6" fill="#8c3b3b"/>
-          <path d="M440 254 Q474 246 452 220" stroke="#5b7fc4" stroke-width="17" fill="none" stroke-linecap="round"/>
-          <circle cx="430" cy="210" r="10" fill="#f1c7a5"/>
-        </g>
-
-        <g id="labels"></g>
-      </svg>
-    </div>
-    <p class="hint" id="hint">Clique sur un objet de la chambre, ou sur une étape de la séquence.</p>
+ <div>
+  <div class="scene" id="scene">
+   <svg viewBox="0 0 800 520" role="img" aria-label="Chambre">
+    <defs>
+     <linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#f3d6bd"/><stop offset=".65" stop-color="#fbe6d2"/><stop offset="1" stop-color="#f1d2b7"/></linearGradient>
+     <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6e8"/><stop offset="1" stop-color="#ffc9a3"/></linearGradient>
+     <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfeefa"/><stop offset="1" stop-color="#a9c6df"/></linearGradient>
+    </defs>
+    <rect width="800" height="430" fill="url(#gw)"/>
+    <path d="M430 210H610L700 430H340Z" fill="#fff3e4" opacity=".55"/>
+    <rect y="430" width="800" height="90" fill="#c48a5c"/>
+    <path d="M0 455H800M0 485H800" stroke="#b07a4f" stroke-width="2"/>
+    <ellipse cx="420" cy="482" rx="130" ry="22" fill="#7da0c9"/>
+    <ellipse cx="505" cy="418" rx="200" ry="14" fill="#000" opacity=".12"/>
+    <g class="obj" data-k="armoire" tabindex="0" role="button">
+     <rect x="12" y="84" width="166" height="16" rx="3" fill="#8c5634"/><rect x="20" y="98" width="150" height="330" rx="4" fill="#a86d45"/>
+     <rect x="32" y="112" width="56" height="300" rx="4" fill="#b47a50"/><rect x="102" y="112" width="56" height="300" rx="4" fill="#b47a50"/>
+     <rect x="84" y="250" width="5" height="28" rx="2" fill="#e8c27a"/><rect x="101" y="250" width="5" height="28" rx="2" fill="#e8c27a"/>
+    </g>
+    <g class="obj" data-k="porte" tabindex="0" role="button">
+     <rect x="190" y="130" width="85" height="300" fill="#dcb98f"/><rect x="202" y="146" width="61" height="110" rx="3" fill="#e7c9a3"/>
+     <rect x="202" y="272" width="61" height="140" rx="3" fill="#e7c9a3"/><circle cx="263" cy="285" r="6" fill="#c9a05a"/>
+    </g>
+    <g class="obj" data-k="miroir" tabindex="0" role="button">
+     <ellipse cx="337" cy="152" rx="24" ry="48" fill="url(#gg)" stroke="#c8a35a" stroke-width="5"/>
+     <path d="M325 125L335 112M323 140L340 118" stroke="#fff" stroke-width="3" opacity=".8"/>
+    </g>
+    <g class="obj" data-k="fenetre" tabindex="0" role="button">
+     <rect x="430" y="55" width="180" height="150" fill="url(#gs)" stroke="#fff" stroke-width="6"/>
+     <circle cx="565" cy="172" r="20" fill="#ffd27a"/>
+     <path d="M520 55V205M430 130H610" stroke="#fff" stroke-width="6"/><rect x="422" y="203" width="196" height="9" rx="2" fill="#fff"/>
+    </g>
+    <g class="obj" data-k="rideaux" tabindex="0" role="button">
+     <path d="M392 42H648" stroke="#5a3b2a" stroke-width="5" stroke-linecap="round"/>
+     <path d="M400 44C415 100 395 170 415 234H458C442 170 464 100 452 44Z" fill="#e46d55"/>
+     <path d="M590 44C578 100 600 170 584 234H627C646 170 626 100 642 44Z" fill="#e46d55"/>
+    </g>
+    <g class="obj" data-k="lit" tabindex="0" role="button">
+     <rect x="330" y="228" width="350" height="92" rx="16" fill="#8a5a3b"/><rect x="344" y="240" width="322" height="70" rx="10" fill="#9b6845"/>
+     <rect x="315" y="345" width="380" height="40" rx="6" fill="#9b6845"/>
+     <rect x="325" y="384" width="14" height="30" fill="#7a4c30"/><rect x="671" y="384" width="14" height="30" fill="#7a4c30"/>
+    </g>
+    <g class="obj" data-k="drap" tabindex="0" role="button"><rect x="320" y="298" width="370" height="52" rx="9" fill="#fbfbf7"/></g>
+    <g class="obj" data-k="oreiller" tabindex="0" role="button"><ellipse cx="612" cy="296" rx="52" ry="19" fill="#fff"/></g>
+    <g class="obj" data-k="couette" tabindex="0" role="button">
+     <path d="M498 302C540 286 610 294 692 306L694 352C640 366 560 362 502 350C488 334 490 316 498 302Z" fill="#9cc3e6"/>
+     <path d="M520 318C560 312 600 322 640 316M530 338C570 332 620 344 670 336" stroke="#7ea9d2" stroke-width="3" fill="none"/>
+    </g>
+    <g class="obj" data-k="chevet" tabindex="0" role="button">
+     <rect x="700" y="330" width="85" height="92" rx="4" fill="#b07a52"/><rect x="708" y="348" width="69" height="30" rx="3" fill="#bf8a60"/><circle cx="742" cy="363" r="4" fill="#e8c27a"/>
+    </g>
+    <g class="obj" data-k="lampe" tabindex="0" role="button">
+     <rect x="708" y="318" width="26" height="12" rx="3" fill="#5a6b8c"/><rect x="719" y="284" width="4" height="34" fill="#5a6b8c"/><path d="M700 290H742L734 258H708Z" fill="#ffd9a0"/>
+    </g>
+    <g class="obj" data-k="reveil" tabindex="0" role="button">
+     <circle cx="754" cy="298" r="6" fill="#c9443a"/><circle cx="778" cy="298" r="6" fill="#c9443a"/><circle cx="766" cy="313" r="16" fill="#e8574a"/>
+     <circle cx="766" cy="313" r="11" fill="#fff"/><path d="M766 313V305M766 313L772 316" stroke="#1b2240" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g class="obj" data-k="chaussettes" tabindex="0" role="button">
+     <path d="M540 452H554V474H574Q582 486 570 492H546Q536 490 540 478Z" fill="#f2f2f2"/><path d="M540 460H554M540 467H554" stroke="#e46d55" stroke-width="4"/>
+     <path d="M586 456H600V478H620Q628 490 616 496H592Q582 494 586 482Z" fill="#f2f2f2"/><path d="M586 464H600M586 471H600" stroke="#e46d55" stroke-width="4"/>
+    </g>
+    <g class="obj" data-k="moi" tabindex="0" role="button">
+     <rect x="384" y="365" width="26" height="92" rx="10" fill="#4e6fb4"/><rect x="418" y="365" width="26" height="92" rx="10" fill="#4e6fb4"/>
+     <ellipse cx="396" cy="462" rx="18" ry="8" fill="#f1c7a5"/><ellipse cx="432" cy="462" rx="18" ry="8" fill="#f1c7a5"/>
+     <rect x="376" y="336" width="76" height="34" rx="14" fill="#5b7fc4"/>
+     <path d="M380 248Q412 238 444 248L452 346Q414 356 374 346Z" fill="#5b7fc4"/>
+     <path d="M392 246V350M412 242V352M432 246V350" stroke="#7d9ad3" stroke-width="5"/>
+     <path d="M383 254Q358 300 372 340" stroke="#5b7fc4" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="373" cy="344" r="9" fill="#f1c7a5"/>
+     <circle cx="410" cy="212" r="30" fill="#f1c7a5"/>
+     <path d="M380 206Q380 174 410 177Q442 175 442 208Q432 192 421 199Q411 186 399 198Q390 191 380 206Z" fill="#6b4a33"/>
+     <path d="M393 213q6 5 12 0" stroke="#3a2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="408" cy="230" rx="5" ry="6" fill="#8c3b3b"/>
+     <path d="M440 254Q474 246 452 220" stroke="#5b7fc4" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="430" cy="210" r="10" fill="#f1c7a5"/>
+    </g>
+    <g id="labels"></g>
+   </svg>
   </div>
-
-  <aside>
-    <div class="card closable" id="panec"><button type="button" class="wx" data-wx="pane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="pane" aria-live="polite"></div></div>
-    <div class="card closable" id="seqc"><button type="button" class="wx" data-wx="seq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-      <h2 id="sqh" style="font-size:24px">La séquence</h2>
-      <div class="qbar"><button id="playall" type="button" class="main" data-play="1">Écouter toute la séquence</button></div>
-      <ol class="in" id="steps"></ol>
-      <div class="nav say"><button id="prev" type="button">Étape précédente</button><button id="next" type="button">Étape suivante</button><button id="quizb" type="button" data-q="setup" style="background:var(--acc);color:#1b0f0a">Faire le quiz</button></div>
-      <button id="nextpage" type="button" class="nextp" data-nextpage="1"></button>
-    </div>
-  </aside>
+  <p class="hint" id="hint"></p>
+ </div>
+ <aside>
+  <div class="card" id="pc"><button type="button" class="wx" data-wx="pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="pane" aria-live="polite"></div></div>
+  <div class="card" id="sc"><button type="button" class="wx" data-wx="sc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="seq"></div></div>
+ </aside>
 </main>
 <button type="button" id="restore" data-restore="1"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="13" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="19" y="5" width="6" height="8" rx="2" fill="currentColor"/><rect x="19" y="15" width="6" height="8" rx="2" fill="currentColor"/></svg></button>
+<input type="file" id="impf" accept=".txt,text/plain" hidden>
 </div>
 
 <script>
 {
-const NAMES={fr:'Français',en:'English',de:'Deutsch',es:'Español',sv:'Svenska'};
-const VOICE={fr:'fr-FR',en:'en-GB',de:'de-DE',es:'es-ES',sv:'sv-SE'};
-const O={
- lit:{w:{fr:'le lit',en:'the bed',de:'das Bett',es:'la cama',sv:'sängen'},x:505,y:404},
- drap:{w:{fr:'le drap',en:'the sheet',de:'das Laken',es:'la sábana',sv:'lakanet'},x:470,y:322},
- oreiller:{w:{fr:"l'oreiller",en:'the pillow',de:'das Kopfkissen',es:'la almohada',sv:'kudden'},x:612,y:276},
- couette:{w:{fr:'la couette',en:'the duvet',de:'die Bettdecke',es:'el edredón',sv:'täcket'},x:600,y:332},
- reveil:{w:{fr:'le réveil',en:'the alarm clock',de:'der Wecker',es:'el despertador',sv:'väckarklockan'},x:752,y:280},
- lampe:{w:{fr:'la lampe de chevet',en:'the bedside lamp',de:'die Nachttischlampe',es:'la lámpara de noche',sv:'sänglampan'},x:712,y:246},
- chevet:{w:{fr:'la table de chevet',en:'the bedside table',de:'der Nachttisch',es:'la mesilla de noche',sv:'nattduksbordet'},x:730,y:404},
- rideaux:{w:{fr:'les rideaux',en:'the curtains',de:'die Vorhänge',es:'las cortinas',sv:'gardinerna'},x:520,y:32},
- fenetre:{w:{fr:'la fenêtre',en:'the window',de:'das Fenster',es:'la ventana',sv:'fönstret'},x:520,y:100},
- armoire:{w:{fr:"l'armoire",en:'the wardrobe',de:'der Kleiderschrank',es:'el armario',sv:'garderoben'},x:95,y:74},
- miroir:{w:{fr:'le miroir',en:'the mirror',de:'der Spiegel',es:'el espejo',sv:'spegeln'},x:337,y:92},
- porte:{w:{fr:'la porte',en:'the door',de:'die Tür',es:'la puerta',sv:'dörren'},x:232,y:122},
- chaussettes:{w:{fr:'les chaussettes',en:'the socks',de:'die Socken',es:'los calcetines',sv:'strumporna'},x:582,y:512},
- moi:{w:{fr:'le pyjama',en:'the pyjamas',de:'der Schlafanzug',es:'el pijama',sv:'pyjamasen'},x:410,y:168}
-};
-const st=(fr,en,de,es,sv,o)=>({t:{fr,en,de,es,sv},o});
-const S=[
- {id:'lever',n:{fr:'Le lever',en:'Getting up',de:'Das Aufstehen',es:'Levantarse',sv:'Att stiga upp'},s:[
-  st('Le réveil sonne.','The alarm clock rings.','Der Wecker klingelt.','Suena el despertador.','Väckarklockan ringer.',['reveil']),
-  st("J'éteins le réveil.",'I turn off the alarm clock.','Ich schalte den Wecker aus.','Apago el despertador.','Jag stänger av väckarklockan.',['reveil']),
-  st("Je me réveille, j'ouvre les yeux.",'I wake up, I open my eyes.','Ich wache auf, ich öffne die Augen.','Me despierto, abro los ojos.','Jag vaknar, jag öppnar ögonen.',['moi']),
-  st('Je repousse la couette.','I push back the duvet.','Ich schiebe die Bettdecke weg.','Aparto el edredón.','Jag skjuter undan täcket.',['couette']),
-  st("Je m'assois au bord du lit.",'I sit on the edge of the bed.','Ich setze mich auf die Bettkante.','Me siento en el borde de la cama.','Jag sätter mig på sängkanten.',['lit','moi']),
-  st('Je me frotte les yeux.','I rub my eyes.','Ich reibe mir die Augen.','Me froto los ojos.','Jag gnuggar mig i ögonen.',['moi']),
-  st("Je m'étire.",'I stretch.','Ich strecke mich.','Me estiro.','Jag sträcker på mig.',['moi']),
-  st('Je me lève.','I get up.','Ich stehe auf.','Me levanto.','Jag stiger upp.',['moi','lit']),
-  st("J'ouvre les rideaux.",'I open the curtains.','Ich ziehe die Vorhänge auf.','Abro las cortinas.','Jag drar ifrån gardinerna.',['rideaux']),
-  st("J'ouvre la fenêtre et j'aère.",'I open the window to air the room.','Ich öffne das Fenster und lüfte.','Abro la ventana y ventilo.','Jag öppnar fönstret och vädrar.',['fenetre']),
-  st('Je fais le lit.','I make the bed.','Ich mache das Bett.','Hago la cama.','Jag bäddar sängen.',['lit','couette','oreiller','drap'])
- ]},
- {id:'chaussettes',n:{fr:'Mettre ses chaussettes',en:'Putting on socks',de:'Socken anziehen',es:'Ponerse los calcetines',sv:'Att ta på sig strumpor'},s:[
-  st('Je prends mes chaussettes.','I pick up my socks.','Ich nehme meine Socken.','Cojo mis calcetines.','Jag tar mina strumpor.',['chaussettes']),
-  st("Je m'assois sur le lit.",'I sit on the bed.','Ich setze mich aufs Bett.','Me siento en la cama.','Jag sätter mig på sängen.',['lit','moi']),
-  st("J'enfile une chaussette, puis l'autre.",'I put on one sock, then the other.','Ich ziehe eine Socke an, dann die andere.','Me pongo un calcetín y luego el otro.','Jag tar på mig en strumpa, sedan den andra.',['chaussettes','moi']),
-  st('Je remonte mes chaussettes.','I pull up my socks.','Ich ziehe meine Socken hoch.','Me subo los calcetines.','Jag drar upp strumporna.',['chaussettes'])
- ]},
- {id:'miroir',n:{fr:'Se regarder dans le miroir',en:'Looking in the mirror',de:'Sich im Spiegel anschauen',es:'Mirarse en el espejo',sv:'Att titta sig i spegeln'},s:[
-  st("Je m'approche du miroir.",'I go up to the mirror.','Ich gehe zum Spiegel.','Me acerco al espejo.','Jag går fram till spegeln.',['miroir']),
-  st('Je me regarde dans le miroir.','I look at myself in the mirror.','Ich schaue mich im Spiegel an.','Me miro en el espejo.','Jag tittar mig i spegeln.',['miroir','moi']),
-  st('Je me recoiffe avec les doigts.','I tidy my hair with my fingers.','Ich richte mir die Haare mit den Fingern.','Me arreglo el pelo con los dedos.','Jag fixar håret med fingrarna.',['moi']),
-  st('Je souris.','I smile.','Ich lächle.','Sonrío.','Jag ler.',['moi'])
- ]}
-];
-
-const w=(fr,en,de,es,sv)=>({fr,en,de,es,sv});
-const C={
- armoire:[
-  ['penderie',w('la penderie','the hanging rail','die Kleiderstange','la barra del armario','klädstången'),[
-   ['cintre',w('le cintre','the hanger','der Kleiderbügel','la percha','galgen')],
-   ['chemise',w('la chemise','the shirt','das Hemd','la camisa','skjortan')],
-   ['chemisier',w('le chemisier','the blouse','die Bluse','la blusa','blusen')],
-   ['robe',w('la robe','the dress','das Kleid','el vestido','klänningen')],
-   ['jupe',w('la jupe','the skirt','der Rock','la falda','kjolen')],
-   ['pantalon',w('le pantalon','the trousers','die Hose','el pantalón','byxorna')],
-   ['veste',w('la veste','the jacket','die Jacke','la chaqueta','jackan')]]],
-  ['etageres',w('les étagères','the shelves','die Regalböden','las baldas','hyllorna'),[
-   ['tshirt',w('le t-shirt','the T-shirt','das T-Shirt','la camiseta','t-tröjan')],
-   ['pull',w('le pull','the jumper','der Pullover','el jersey','tröjan')],
-   ['jean',w('le jean','the jeans','die Jeans','los vaqueros','jeansen')],
-   ['short',w('le short','the shorts','die Shorts','el pantalón corto','shortsen')],
-   ['serviettes',w('les serviettes','the towels','die Handtücher','las toallas','handdukarna')],
-   ['draps',w('les draps de rechange','the spare sheets','die Ersatzbettwäsche','las sábanas de repuesto','extralakanen')]]],
-  ['tiroir',w('le tiroir','the drawer','die Schublade','el cajón','lådan'),[
-   ['sousvet',w('les sous-vêtements','the underwear','die Unterwäsche','la ropa interior','underkläderna')],
-   ['slip',w('le slip','the briefs','die Unterhose','el calzoncillo','kalsongerna')],
-   ['culotte',w('la culotte','the knickers','der Slip','las bragas','trosorna')],
-   ['soutien',w('le soutien-gorge','the bra','der BH','el sujetador','behån')],
-   ['chaussettes',w('les chaussettes','the socks','die Socken','los calcetines','strumporna')],
-   ['collants',w('les collants','the tights','die Strumpfhose','las medias','strumpbyxorna')],
-   ['pyjama',w('le pyjama','the pyjamas','der Schlafanzug','el pijama','pyjamasen')]]]
- ],
- chevet:[
-  ['livre',w('le livre','the book','das Buch','el libro','boken')],
-  ['lunettes',w('les lunettes','the glasses','die Brille','las gafas','glasögonen')],
-  ['telephone',w('le téléphone portable','the mobile phone','das Handy','el móvil','mobilen')],
-  ['chargeur',w('le chargeur','the charger','das Ladegerät','el cargador','laddaren')],
-  ['mouchoirs',w('les mouchoirs','the tissues','die Taschentücher','los pañuelos','näsdukarna')],
-  ['verre',w("le verre d'eau",'the glass of water','das Glas Wasser','el vaso de agua','vattenglaset')]],
- lit:[
-  ['matelas',w('le matelas','the mattress','die Matratze','el colchón','madrassen')],
-  ['sommier',w('le sommier','the bed base','der Lattenrost','el somier','sängbotten')],
-  ['tete',w('la tête de lit','the headboard','das Kopfteil','el cabecero','sänggaveln')]],
- fenetre:[
-  ['vitre',w('la vitre','the pane','die Fensterscheibe','el cristal','fönsterrutan')],
-  ['poignee',w('la poignée','the handle','der Fenstergriff','la manilla','handtaget')],
-  ['rebord',w('le rebord de fenêtre','the windowsill','die Fensterbank','el alféizar','fönsterbrädan')],
-  ['volet',w('le volet','the shutter','der Fensterladen','la contraventana','fönsterluckan')]],
- porte:[
-  ['poignee',w('la poignée de porte','the door handle','die Türklinke','el picaporte','dörrhandtaget')],
-  ['serrure',w('la serrure','the lock','das Schloss','la cerradura','låset')],
-  ['cle',w('la clé','the key','der Schlüssel','la llave','nyckeln')]]
-};
-const ACT={armoire:w('Je prends','I take','Ich nehme','Cojo','Jag tar')};
-const IND={
- cintre:w('un cintre','a hanger','einen Kleiderbügel','una percha','en galge'),
- chemise:w('une chemise','a shirt','ein Hemd','una camisa','en skjorta'),
- chemisier:w('un chemisier','a blouse','eine Bluse','una blusa','en blus'),
- robe:w('une robe','a dress','ein Kleid','un vestido','en klänning'),
- jupe:w('une jupe','a skirt','einen Rock','una falda','en kjol'),
- pantalon:w('un pantalon','a pair of trousers','eine Hose','un pantalón','ett par byxor'),
- veste:w('une veste','a jacket','eine Jacke','una chaqueta','en jacka'),
- tshirt:w('un t-shirt','a T-shirt','ein T-Shirt','una camiseta','en t-tröja'),
- pull:w('un pull','a jumper','einen Pullover','un jersey','en tröja'),
- jean:w('un jean','a pair of jeans','eine Jeans','unos vaqueros','ett par jeans'),
- short:w('un short','a pair of shorts','Shorts','un pantalón corto','ett par shorts'),
- serviettes:w('des serviettes','some towels','Handtücher','unas toallas','några handdukar'),
- draps:w('des draps de rechange','some spare sheets','Ersatzbettwäsche','unas sábanas de repuesto','några extralakan'),
- sousvet:w('des sous-vêtements','some underwear','Unterwäsche','ropa interior','underkläder'),
- slip:w('un slip','a pair of briefs','eine Unterhose','unos calzoncillos','ett par kalsonger'),
- culotte:w('une culotte','a pair of knickers','einen Slip','unas bragas','ett par trosor'),
- soutien:w('un soutien-gorge','a bra','einen BH','un sujetador','en behå'),
- chaussettes:w('des chaussettes','a pair of socks','Socken','unos calcetines','ett par strumpor'),
- collants:w('des collants','a pair of tights','eine Strumpfhose','unas medias','ett par strumpbyxor'),
- pyjama:w('un pyjama','a pair of pyjamas','einen Schlafanzug','un pijama','en pyjamas')
-};
-const N={};
-Object.entries(O).forEach(([k,o])=>N[k]={w:o.w,kids:[]});
-const addPre=(par,list)=>list.forEach(([id,wd,sub])=>{const p=par+'/'+id;N[p]={w:wd,kids:[]};N[par].kids.push(p);if(sub)addPre(p,sub)});
-Object.entries(C).forEach(([k,l])=>addPre(k,l));
-let MINE=[],db=null;
-try{MINE=JSON.parse(localStorage.getItem('lever-mots')||'[]')}catch(e){}
-const keepLocal=()=>{if(db)return;try{localStorage.setItem('lever-mots',JSON.stringify(MINE))}catch(e){}};
-function node(p){
-  const seg=p.split('/').pop();
-  if(seg.startsWith('u:')){const m=MINE.find(x=>x.id===seg.slice(2));return m?{w:Object.assign({},m.tr||{},{fr:m.fr}),mine:m}:null}
-  return N[p]||null;
-}
-const kidsOf=p=>[...((N[p]&&N[p].kids)||[]),...MINE.filter(m=>m.p===p).sort((a,b)=>a.t-b.t).map(m=>p+'/u:'+m.id)];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let saved={};try{saved=JSON.parse(localStorage.getItem('lever')||'{}')}catch(e){}
-const state={pl:saved.pl||null,sel:saved.sel||{},quiz:null,a:saved.a||'fr',tg:saved.tg||'en',aFirst:true,lab:saved.lab!==false,seq:0,step:5,view:'step',obj:null};
-const save=()=>{try{localStorage.setItem('lever',JSON.stringify({pl:state.pl,a:state.a,tg:state.tg,aFirst:state.aFirst,lab:state.lab,sel:state.sel}))}catch(e){}};
-if(state.tg===state.a)state.tg=state.a==='en'?'fr':'en';
-const L1=()=>state.aFirst?state.a:state.tg, L2=()=>state.aFirst?state.tg:state.a;
-const isFrEn=()=>[state.a,state.tg].sort().join()==='en,fr';
-const FL={
- fr:'<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
- en:'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>',
- de:'<rect width="30" height="7" fill="#000"/><rect y="6.6" width="30" height="7" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
- es:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
- sv:'<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>'
-};
-const flag=l=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FL[l]}</svg>`;
-
-let TTS=null;
-(async()=>{try{if(window.claude&&window.claude.use)TTS=await window.claude.use('tts')}catch(e){}})();
-function toast(k,l){const h=$('hint');if(!h)return;h.innerHTML=bi(k,u=>({x:LN[u][l]}));h.style.color='var(--acc)';clearTimeout(toast.t);toast.t=setTimeout(()=>{h.style.color='';h.innerHTML=bi('hint')},5000)}
-function browserSay(text,lang){
-  try{
-    const vs=speechSynthesis.getVoices(),code=VOICE[lang].toLowerCase(),nl=v=>v.lang.replace('_','-').toLowerCase();
-    const v=vs.find(v=>nl(v)===code&&/google|natural|neural|premium|enhanced/i.test(v.name))||vs.find(v=>nl(v)===code)||vs.find(v=>nl(v).startsWith(lang+'-')||nl(v)===lang);
-    if(!v){toast('novoice',lang);return}
-    const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){toast('novoice',lang)}
-}
-function speak(text,lang){
-  if(TTS){TTS.speak(text,{language:VOICE[lang]}).catch(e=>{if(e&&e.code==='not_granted')TTS=null;if(!e||e.code!=='viewer_stopped')browserSay(text,lang)});return}
-  browserSay(text,lang);
-}
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-const LN={fr:w('français','anglais','allemand','espagnol','suédois'),en:w('French','English','German','Spanish','Swedish'),de:w('Französisch','Englisch','Deutsch','Spanisch','Schwedisch'),es:w('francés','inglés','alemán','español','sueco'),sv:w('franska','engelska','tyska','spanska','svenska')};
-const IN=w('En ','In ','Auf ','En ','På ');
+const LG=['fr','en','de','es','sv'];
+const w=(...a)=>Object.fromEntries(LG.map((l,i)=>[l,a[i]]));
+const NAME={fr:w('français','anglais','allemand','espagnol','suédois'),en:w('French','English','German','Spanish','Swedish'),de:w('Französisch','Englisch','Deutsch','Spanisch','Schwedisch'),es:w('francés','inglés','alemán','español','sueco'),sv:w('franska','engelska','tyska','spanska','svenska')};
+const VOICE=w('fr-FR','en-GB','de-DE','es-ES','sv-SE');
 const U={
+ tag:w('Associe tes gestes du quotidien à ton vocabulaire','Associate your daily actions with your vocabulary','Verknüpfe deine täglichen Handlungen mit deinem Wortschatz','Asocia tus acciones cotidianas con tu vocabulario','Koppla dina vardagliga handlingar till ditt ordförråd'),
+ mylang:w('Ma langue','My language','Meine Sprache','Mi idioma','Mitt språk'),
+ learn:w('Langue à apprendre','Language to learn','Zu lernende Sprache','Idioma que aprender','Språk att lära sig'),
+ enter:w('Entrer dans la chambre','Enter the bedroom','Ins Schlafzimmer gehen','Entrar en el dormitorio','Gå in i sovrummet'),
+ soon:w('Bientôt','Coming soon','Demnächst','Próximamente','Kommer snart'),
+ home:w('Accueil','Home','Startseite','Inicio','Start'),
+ mywords:w('Mes mots','My words','Meine Wörter','Mis palabras','Mina ord'),
+ seqn:w('Séquence {a}','Sequence {a}','Ablauf {a}','Secuencia {a}','Sekvens {a}'),
+ step:w('Étape {a} sur {b}','Step {a} of {b}','Schritt {a} von {b}','Paso {a} de {b}','Steg {a} av {b}'),
+ playall:w('Écouter toute la séquence','Listen to the whole sequence','Den ganzen Ablauf anhören','Escuchar toda la secuencia','Lyssna på hela sekvensen'),
+ stop:w('Arrêter la lecture','Stop playback','Wiedergabe anhalten','Detener la lectura','Stoppa uppspelningen'),
+ nextp:w('Page suivante','Next page','Nächste Seite','Página siguiente','Nästa sida'),
+ prev:w('Étape précédente','Previous step','Vorheriger Schritt','Paso anterior','Föregående steg'),
+ next:w('Étape suivante','Next step','Nächster Schritt','Paso siguiente','Nästa steg'),
+ startquiz:w('Faire le quiz','Take the quiz','Quiz starten','Hacer el cuestionario','Gör quizet'),
+ endseq:w('Fin de la séquence. Vérifie ce que tu as retenu.','End of the sequence. Check what you remember.','Ende des Ablaufs. Prüfe, was du behalten hast.','Fin de la secuencia. Comprueba lo que has aprendido.','Slut på sekvensen. Kolla vad du kommer ihåg.'),
+ hint:w('Clique sur un objet de la chambre, ou sur une étape de la séquence.','Click an object in the bedroom, or a step of the sequence.','Klicke auf einen Gegenstand im Schlafzimmer oder auf einen Schritt des Ablaufs.','Haz clic en un objeto del dormitorio o en un paso de la secuencia.','Klicka på ett föremål i sovrummet eller på ett steg i sekvensen.'),
  inside:w("Ce qu'il y a dedans","What's inside",'Was drin ist','Lo que hay dentro','Vad som finns inuti'),
  add:w('Ajouter un mot ici','Add a word here','Hier ein Wort hinzufügen','Añadir una palabra aquí','Lägg till ett ord här'),
  inseq:w('Dans les séquences','In the sequences','In den Abläufen','En las secuencias','I sekvenserna'),
- addtr:w('Ajouter la traduction','Add the translation','Übersetzung hinzufügen','Añadir la traducción','Lägg till översättningen'),
  empty:w("Rien pour l'instant. Ajoute ce que tu découvres.",'Nothing yet. Add what you discover.','Noch nichts. Füge hinzu, was du entdeckst.','Nada por ahora. Añade lo que descubras.','Inget ännu. Lägg till det du upptäcker.'),
- sdb:w('Tes mots sont enregistrés avec la page.','Your words are saved with the page.','Deine Wörter werden mit der Seite gespeichert.','Tus palabras se guardan con la página.','Dina ord sparas med sidan.'),
- sloc:w('Tes mots sont gardés dans ce navigateur.','Your words are kept in this browser.','Deine Wörter bleiben in diesem Browser.','Tus palabras se guardan en este navegador.','Dina ord sparas i den här webbläsaren.'),
- mine:w('Les tiens ont un bord en pointillés.','Yours have a dotted border.','Deine haben einen gepunkteten Rand.','Las tuyas tienen un borde punteado.','Dina har en prickad kant.'),
+ flip:w('Inverser la liste','Swap the list','Liste umdrehen','Invertir la lista','Vänd listan'),
+ filter:w('Rechercher dans la liste','Search the list','In der Liste suchen','Buscar en la lista','Sök i listan'),
+ close:w('Fermer','Close','Schließen','Cerrar','Stäng'),
+ closew:w('Fermer cette fenêtre','Close this window','Dieses Fenster schließen','Cerrar esta ventana','Stäng det här fönstret'),
+ restore:w('Rouvrir les fenêtres','Reopen the windows','Fenster wieder öffnen','Volver a abrir las ventanas','Öppna fönstren igen'),
  badd:w('Ajouter','Add','Hinzufügen','Añadir','Lägg till'),
- bsave:w('Enregistrer','Save','Speichern','Guardar','Spara'),
+ canhold:w("Peut contenir d'autres objets",'Can hold other objects','Kann andere Gegenstände enthalten','Puede contener otros objetos','Kan innehålla andra föremål'),
  del:w('Supprimer ce mot','Delete this word','Dieses Wort löschen','Borrar esta palabra','Ta bort ordet'),
- swap:w('Inverser les langues','Swap the languages','Sprachen tauschen','Invertir los idiomas','Byt plats på språken'),
- exit:w('Sortir de la chambre','Leave the bedroom','Das Schlafzimmer verlassen','Salir del dormitorio','Gå ut ur sovrummet'),
- back:w('Revenir dans la chambre','Go back to the bedroom','Zurück ins Schlafzimmer','Volver al dormitorio','Gå tillbaka till sovrummet'),
- leave:w('Tu sors de la chambre','You leave the bedroom','Du verlässt das Schlafzimmer','Sales del dormitorio','Du går ut ur sovrummet'),
- nextmod:w('Le prochain module reste à construire.','The next module is still to be built.','Das nächste Modul muss noch gebaut werden.','El próximo módulo está por construir.','Nästa modul återstår att bygga.'),
- step:w('Étape {a} sur {b}','Step {a} of {b}','Schritt {a} von {b}','Paso {a} de {b}','Steg {a} av {b}'),
- prev:w('Étape précédente','Previous step','Vorheriger Schritt','Paso anterior','Föregående steg'),
- next:w('Étape suivante','Next step','Nächster Schritt','Paso siguiente','Nästa steg'),
- hide:w('Masquer les mots','Hide the words','Wörter ausblenden','Ocultar las palabras','Dölj orden'),
- show:w('Afficher les mots','Show the words','Wörter anzeigen','Mostrar las palabras','Visa orden'),
- hint:w("Clique sur un objet de la chambre, ou sur une étape de la séquence.",'Click an object in the bedroom, or a step of the sequence.','Klicke auf einen Gegenstand im Schlafzimmer oder auf einen Schritt des Ablaufs.','Haz clic en un objeto del dormitorio o en un paso de la secuencia.','Klicka på ett föremål i sovrummet eller på ett steg i sekvensen.'),
- learn:w('Langue à apprendre','Language to learn','Zu lernende Sprache','Idioma que aprender','Språk att lära sig'),
- first:w('{x} en premier','{x} first','{x} zuerst','{x} primero','{x} först'),
- listen:w('Écouter : {x}','Listen: {x}','Anhören: {x}','Escuchar: {x}','Lyssna: {x}'),
+ addtr:w('Ajouter la traduction','Add the translation','Übersetzung hinzufügen','Añadir la traducción','Lägg till översättningen'),
+ bsave:w('Enregistrer','Save','Speichern','Guardar','Spara'),
  sug:w('Suggestions du dictionnaire','Dictionary suggestions','Vorschläge aus dem Wörterbuch','Sugerencias del diccionario','Förslag från ordboken'),
  nores:w('Aucune suggestion pour ce mot.','No suggestions for this word.','Keine Vorschläge für dieses Wort.','Sin sugerencias para esta palabra.','Inga förslag för det här ordet.'),
  nodict:w('Pas encore de dictionnaire libre pour cette langue.','No free dictionary for this language yet.','Noch kein freies Wörterbuch für diese Sprache.','Todavía no hay diccionario libre para este idioma.','Ännu ingen fri ordbok för det här språket.'),
  credit:w('Dictionnaire français–anglais : FreeDict, licence GNU GPL 2 ou ultérieure.','French–English dictionary: FreeDict, GNU GPL 2 or later.','Wörterbuch Französisch–Englisch: FreeDict, GNU GPL 2 oder später.','Diccionario francés–inglés: FreeDict, licencia GNU GPL 2 o posterior.','Fransk–engelsk ordbok: FreeDict, GNU GPL 2 eller senare.'),
+ kept:w('Tes mots sont gardés dans ce navigateur. Les tiens ont un bord en pointillés.','Your words are kept in this browser. Yours have a dotted border.','Deine Wörter bleiben in diesem Browser. Deine haben einen gepunkteten Rand.','Tus palabras se guardan en este navegador. Las tuyas tienen un borde punteado.','Dina ord sparas i den här webbläsaren. Dina har en prickad kant.'),
+ listen:w('Écouter : {x}','Listen: {x}','Anhören: {x}','Escuchar: {x}','Lyssna: {x}'),
  novoice:w('Aucune voix en {x} sur cet appareil.','No {x} voice on this device.','Keine Stimme auf {x} auf diesem Gerät.','No hay voz en {x} en este dispositivo.','Ingen röst på {x} på den här enheten.'),
+ totr:w('à traduire','to translate','zu übersetzen','por traducir','att översätta'),
+ pickc:w("Choisis un vêtement dans l'armoire",'Choose a garment from the wardrobe','Wähle ein Kleidungsstück aus dem Schrank','Elige una prenda del armario','Välj ett plagg ur garderoben'),
+ addc:w("Ajouter un vêtement dans l'armoire",'Add a garment to the wardrobe','Ein Kleidungsstück zum Schrank hinzufügen','Añadir una prenda al armario','Lägg till ett plagg i garderoben'),
  quiz:w('Quiz de la séquence','Sequence quiz','Quiz zum Ablauf','Cuestionario de la secuencia','Quiz för sekvensen'),
- startquiz:w('Faire le quiz','Take the quiz','Quiz starten','Hacer el cuestionario','Gör quizet'),
- endseq:w('Fin de la séquence. Vérifie ce que tu as retenu.','End of the sequence. Check what you remember.','Ende des Ablaufs. Prüfe, was du behalten hast.','Fin de la secuencia. Comprueba lo que has aprendido.','Slut på sekvensen. Kolla vad du kommer ihåg.'),
  choose:w('Choisis les mots et expressions du quiz','Choose the words and phrases for the quiz','Wähle die Wörter und Ausdrücke für das Quiz','Elige las palabras y expresiones del cuestionario','Välj ord och uttryck till quizet'),
  random:w("L'ordre des questions est tiré au hasard.",'The order of the questions is random.','Die Reihenfolge der Fragen ist zufällig.','El orden de las preguntas es aleatorio.','Frågornas ordning slumpas.'),
  words:w('Mots','Words','Wörter','Palabras','Ord'),
@@ -547,7 +181,6 @@ const U={
  none:w('Tout décocher','Clear all','Alle abwählen','Desmarcar todo','Avmarkera alla'),
  go:w('Commencer : {a} questions','Start: {a} questions','Starten: {a} Fragen','Empezar: {a} preguntas','Börja: {a} frågor'),
  q:w('Question {a} sur {b}','Question {a} of {b}','Frage {a} von {b}','Pregunta {a} de {b}','Fråga {a} av {b}'),
- pick:w('Choisis la bonne traduction','Choose the right translation','Wähle die richtige Übersetzung','Elige la traducción correcta','Välj rätt översättning'),
  right:w('Bonne réponse !','Correct!','Richtig!','¡Correcto!','Rätt!'),
  wrong:w('La bonne réponse était :','The right answer was:','Die richtige Antwort war:','La respuesta correcta era:','Rätt svar var:'),
  nextq:w('Question suivante','Next question','Nächste Frage','Siguiente pregunta','Nästa fråga'),
@@ -557,436 +190,413 @@ const U={
  redowrong:w('Recommencer avec mes erreurs','Retry my mistakes','Meine Fehler wiederholen','Repetir mis errores','Gör om mina fel'),
  redo:w('Recommencer le quiz','Restart the quiz','Quiz neu starten','Repetir el cuestionario','Gör om quizet'),
  backseq:w('Retour à la séquence','Back to the sequence','Zurück zum Ablauf','Volver a la secuencia','Tillbaka till sekvensen'),
- mylang:w('Ma langue','My language','Meine Sprache','Mi idioma','Mitt språk'),
- firstl:w('En premier','First','Zuerst','Primero','Först'),
- tagline:w('Associe tes gestes du quotidien à ton vocabulaire','Associate your daily actions with your vocabulary','Verknüpfe deine täglichen Handlungen mit deinem Wortschatz','Asocia tus acciones cotidianas con tu vocabulario','Koppla dina vardagliga handlingar till ditt ordförråd'),
- enter:w('Entrer dans la chambre','Enter the bedroom','Ins Schlafzimmer gehen','Entrar en el dormitorio','Gå in i sovrummet'),
- home:w('Accueil','Home','Startseite','Inicio','Start'),
- soon:w('Bientôt','Coming soon','Demnächst','Próximamente','Kommer snart'),
- close:w('Fermer','Close','Schließen','Cerrar','Stäng'),
- filter:w('Rechercher dans la liste','Search the list','In der Liste suchen','Buscar en la lista','Sök i listan'),
- playall:w('Écouter toute la séquence','Listen to the whole sequence','Den ganzen Ablauf anhören','Escuchar toda la secuencia','Lyssna på hela sekvensen'),
- stop:w('Arrêter la lecture','Stop playback','Wiedergabe anhalten','Detener la lectura','Stoppa uppspelningen'),
- nextp:w('Page suivante','Next page','Nächste Seite','Página siguiente','Nästa sida'),
- fliplist:w('Inverser la liste','Swap the list','Liste umdrehen','Invertir la lista','Vänd listan'),
- closew:w('Fermer cette fenêtre','Close this window','Dieses Fenster schließen','Cerrar esta ventana','Stäng det här fönstret'),
- restore:w('Rouvrir les fenêtres','Reopen the windows','Fenster wieder öffnen','Volver a abrir las ventanas','Öppna fönstren igen'),
- mywords:w('Mes mots','My words','Meine Wörter','Mis palabras','Mina ord'),
- mineintro:w('Les mots que tu as ajoutés, en plus de ceux déjà prévus dans les objets.','The words you added, on top of those already in the objects.','Die Wörter, die du hinzugefügt hast, zusätzlich zu den vorhandenen.','Las palabras que has añadido, además de las que ya había en los objetos.','Orden du har lagt till, utöver dem som redan fanns i föremålen.'),
+ mineintro:w('Les mots que tu as ajoutés, en plus de ceux déjà prévus.','The words you added, on top of those already there.','Die Wörter, die du hinzugefügt hast.','Las palabras que has añadido.','Orden du har lagt till.'),
  nomine:w("Tu n'as encore ajouté aucun mot.","You haven't added any words yet.",'Du hast noch keine Wörter hinzugefügt.','Todavía no has añadido ninguna palabra.','Du har inte lagt till några ord än.'),
  exp:w('Exporter mes mots','Export my words','Meine Wörter exportieren','Exportar mis palabras','Exportera mina ord'),
  imp:w('Importer un fichier','Import a file','Datei importieren','Importar un archivo','Importera en fil'),
  imported:w('{a} mots importés.','{a} words imported.','{a} Wörter importiert.','{a} palabras importadas.','{a} ord importerade.'),
- expfail:w("Le téléchargement n'a pas abouti.",'The download did not go through.','Der Download hat nicht geklappt.','La descarga no se ha completado.','Nedladdningen gick inte igenom.'),
- filetitle:w('Fichier texte','Text file','Textdatei','Archivo de texto','Textfil'),
  auto:w('Enregistrer automatiquement dans un fichier','Save automatically to a file','Automatisch in eine Datei speichern','Guardar automáticamente en un archivo','Spara automatiskt i en fil'),
  autoon:w('Enregistrement automatique : {x}','Saving automatically: {x}','Automatisches Speichern: {x}','Guardado automático: {x}','Sparar automatiskt: {x}'),
  autoresume:w("Reprendre l'enregistrement dans {x}",'Resume saving to {x}','Speichern in {x} fortsetzen','Reanudar el guardado en {x}','Fortsätt spara i {x}'),
  autostop:w("Arrêter l'enregistrement automatique",'Stop saving automatically','Automatisches Speichern beenden','Detener el guardado automático','Sluta spara automatiskt'),
- autono:w("L'enregistrement automatique fonctionne avec Chrome ou Edge sur ordinateur, sur la version GitHub du site.",'Automatic saving works in Chrome or Edge on a computer, on the GitHub version of the site.','Automatisches Speichern funktioniert mit Chrome oder Edge am Computer, in der GitHub-Version der Website.','El guardado automático funciona con Chrome o Edge en ordenador, en la versión de GitHub del sitio.','Automatisk sparning fungerar i Chrome eller Edge på dator, i GitHub-versionen av webbplatsen.'),
- totr:w('à traduire','to translate','zu übersetzen','por traducir','att översätta')
+ autono:w("L'enregistrement automatique fonctionne avec Chrome ou Edge sur ordinateur.",'Automatic saving works in Chrome or Edge on a computer.','Automatisches Speichern funktioniert mit Chrome oder Edge am Computer.','El guardado automático funciona con Chrome o Edge en ordenador.','Automatisk sparning fungerar i Chrome eller Edge på dator.')
 };
-const f=(s,v)=>s.replace(/\{(\w)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
+const ROOM=w('la chambre','the bedroom','das Schlafzimmer','el dormitorio','sovrummet');
+const O={
+ lit:[w('le lit','the bed','das Bett','la cama','sängen'),505,404],
+ drap:[w('le drap','the sheet','das Laken','la sábana','lakanet'),470,322],
+ oreiller:[w("l'oreiller",'the pillow','das Kopfkissen','la almohada','kudden'),612,276],
+ couette:[w('la couette','the duvet','die Bettdecke','el edredón','täcket'),600,332],
+ reveil:[w('le réveil','the alarm clock','der Wecker','el despertador','väckarklockan'),738,280],
+ lampe:[w('la lampe de chevet','the bedside lamp','die Nachttischlampe','la lámpara de noche','sänglampan'),712,246],
+ chevet:[w('la table de chevet','the bedside table','der Nachttisch','la mesilla de noche','nattduksbordet'),730,404],
+ rideaux:[w('les rideaux','the curtains','die Vorhänge','las cortinas','gardinerna'),520,32],
+ fenetre:[w('la fenêtre','the window','das Fenster','la ventana','fönstret'),520,100],
+ armoire:[w("l'armoire",'the wardrobe','der Kleiderschrank','el armario','garderoben'),95,74],
+ miroir:[w('le miroir','the mirror','der Spiegel','el espejo','spegeln'),337,92],
+ porte:[w('la porte','the door','die Tür','la puerta','dörren'),232,122],
+ chaussettes:[w('les chaussettes','the socks','die Socken','los calcetines','strumporna'),582,512],
+ moi:[w('le pyjama','the pyjamas','der Schlafanzug','el pijama','pyjamasen'),410,168]
+};
+// [id, définie, indéfinie?, enfants?]
+const C={
+ armoire:[
+  ['penderie',w('la penderie','the hanging rail','die Kleiderstange','la barra del armario','klädstången'),0,[
+   ['cintre',w('le cintre','the hanger','der Kleiderbügel','la percha','galgen'),w('un cintre','a hanger','einen Kleiderbügel','una percha','en galge')],
+   ['chemise',w('la chemise','the shirt','das Hemd','la camisa','skjortan'),w('une chemise','a shirt','ein Hemd','una camisa','en skjorta')],
+   ['chemisier',w('le chemisier','the blouse','die Bluse','la blusa','blusen'),w('un chemisier','a blouse','eine Bluse','una blusa','en blus')],
+   ['robe',w('la robe','the dress','das Kleid','el vestido','klänningen'),w('une robe','a dress','ein Kleid','un vestido','en klänning')],
+   ['jupe',w('la jupe','the skirt','der Rock','la falda','kjolen'),w('une jupe','a skirt','einen Rock','una falda','en kjol')],
+   ['pantalon',w('le pantalon','the trousers','die Hose','el pantalón','byxorna'),w('un pantalon','a pair of trousers','eine Hose','un pantalón','ett par byxor')],
+   ['veste',w('la veste','the jacket','die Jacke','la chaqueta','jackan'),w('une veste','a jacket','eine Jacke','una chaqueta','en jacka')]]],
+  ['etageres',w('les étagères','the shelves','die Regalböden','las baldas','hyllorna'),0,[
+   ['tshirt',w('le t-shirt','the T-shirt','das T-Shirt','la camiseta','t-tröjan'),w('un t-shirt','a T-shirt','ein T-Shirt','una camiseta','en t-tröja')],
+   ['pull',w('le pull','the jumper','der Pullover','el jersey','tröjan'),w('un pull','a jumper','einen Pullover','un jersey','en tröja')],
+   ['jean',w('le jean','the jeans','die Jeans','los vaqueros','jeansen'),w('un jean','a pair of jeans','eine Jeans','unos vaqueros','ett par jeans')],
+   ['short',w('le short','the shorts','die Shorts','el pantalón corto','shortsen'),w('un short','a pair of shorts','Shorts','un pantalón corto','ett par shorts')],
+   ['serviettes',w('les serviettes','the towels','die Handtücher','las toallas','handdukarna'),w('des serviettes','some towels','Handtücher','unas toallas','några handdukar')],
+   ['draps',w('les draps de rechange','the spare sheets','die Ersatzbettwäsche','las sábanas de repuesto','extralakanen'),w('des draps de rechange','some spare sheets','Ersatzbettwäsche','unas sábanas de repuesto','några extralakan')]]],
+  ['tiroir',w('le tiroir','the drawer','die Schublade','el cajón','lådan'),0,[
+   ['sousvet',w('les sous-vêtements','the underwear','die Unterwäsche','la ropa interior','underkläderna'),w('des sous-vêtements','some underwear','Unterwäsche','ropa interior','underkläder')],
+   ['slip',w('le slip','the briefs','die Unterhose','el calzoncillo','kalsongerna'),w('un slip','a pair of briefs','eine Unterhose','unos calzoncillos','ett par kalsonger')],
+   ['culotte',w('la culotte','the knickers','der Slip','las bragas','trosorna'),w('une culotte','a pair of knickers','einen Slip','unas bragas','ett par trosor')],
+   ['soutien',w('le soutien-gorge','the bra','der BH','el sujetador','behån'),w('un soutien-gorge','a bra','einen BH','un sujetador','en behå')],
+   ['chaussettes',w('les chaussettes','the socks','die Socken','los calcetines','strumporna'),w('des chaussettes','a pair of socks','Socken','unos calcetines','ett par strumpor')],
+   ['collants',w('les collants','the tights','die Strumpfhose','las medias','strumpbyxorna'),w('des collants','a pair of tights','eine Strumpfhose','unas medias','ett par strumpbyxor')],
+   ['pyjama',w('le pyjama','the pyjamas','der Schlafanzug','el pijama','pyjamasen'),w('un pyjama','a pair of pyjamas','einen Schlafanzug','un pijama','en pyjamas')]]]],
+ chevet:[
+  ['livre',w('le livre','the book','das Buch','el libro','boken')],['lunettes',w('les lunettes','the glasses','die Brille','las gafas','glasögonen')],
+  ['telephone',w('le téléphone portable','the mobile phone','das Handy','el móvil','mobilen')],['chargeur',w('le chargeur','the charger','das Ladegerät','el cargador','laddaren')],
+  ['mouchoirs',w('les mouchoirs','the tissues','die Taschentücher','los pañuelos','näsdukarna')],['verre',w("le verre d'eau",'the glass of water','das Glas Wasser','el vaso de agua','vattenglaset')]],
+ lit:[['matelas',w('le matelas','the mattress','die Matratze','el colchón','madrassen')],['sommier',w('le sommier','the bed base','der Lattenrost','el somier','sängbotten')],['tete',w('la tête de lit','the headboard','das Kopfteil','el cabecero','sänggaveln')]],
+ fenetre:[['vitre',w('la vitre','the pane','die Fensterscheibe','el cristal','fönsterrutan')],['poignee',w('la poignée','the handle','der Fenstergriff','la manilla','handtaget')],['rebord',w('le rebord de fenêtre','the windowsill','die Fensterbank','el alféizar','fönsterbrädan')],['volet',w('le volet','the shutter','der Fensterladen','la contraventana','fönsterluckan')]],
+ porte:[['poignee',w('la poignée de porte','the door handle','die Türklinke','el picaporte','dörrhandtaget')],['serrure',w('la serrure','the lock','das Schloss','la cerradura','låset')],['cle',w('la clé','the key','der Schlüssel','la llave','nyckeln')]]
+};
+const TAKE=w('Je prends','I take','Ich nehme','Cojo','Jag tar');
+const SLOTDEF=w('[un vêtement]','[a garment]','[ein Kleidungsstück]','[una prenda]','[ett plagg]');
+const st=(fr,en,de,es,sv,o)=>({t:w(fr,en,de,es,sv),o});
+const S=[
+ {id:'lever',n:w('Le lever','Getting up','Das Aufstehen','Levantarse','Att stiga upp'),s:[
+  st('Le réveil sonne.','The alarm clock rings.','Der Wecker klingelt.','Suena el despertador.','Väckarklockan ringer.',['reveil']),
+  st("J'éteins le réveil.",'I turn off the alarm clock.','Ich schalte den Wecker aus.','Apago el despertador.','Jag stänger av väckarklockan.',['reveil']),
+  st("Je me réveille, j'ouvre les yeux.",'I wake up, I open my eyes.','Ich wache auf, ich öffne die Augen.','Me despierto, abro los ojos.','Jag vaknar, jag öppnar ögonen.',['moi']),
+  st('Je repousse la couette.','I push back the duvet.','Ich schiebe die Bettdecke weg.','Aparto el edredón.','Jag skjuter undan täcket.',['couette']),
+  st("Je m'assois au bord du lit.",'I sit on the edge of the bed.','Ich setze mich auf die Bettkante.','Me siento en el borde de la cama.','Jag sätter mig på sängkanten.',['lit']),
+  st('Je me frotte les yeux.','I rub my eyes.','Ich reibe mir die Augen.','Me froto los ojos.','Jag gnuggar mig i ögonen.',['moi']),
+  st("Je m'étire.",'I stretch.','Ich strecke mich.','Me estiro.','Jag sträcker på mig.',['moi']),
+  st('Je me lève.','I get up.','Ich stehe auf.','Me levanto.','Jag stiger upp.',['moi','lit']),
+  st("J'ouvre les rideaux.",'I open the curtains.','Ich ziehe die Vorhänge auf.','Abro las cortinas.','Jag drar ifrån gardinerna.',['rideaux']),
+  st("J'ouvre la fenêtre et j'aère.",'I open the window to air the room.','Ich öffne das Fenster und lüfte.','Abro la ventana y ventilo.','Jag öppnar fönstret och vädrar.',['fenetre']),
+  st('Je fais le lit.','I make the bed.','Ich mache das Bett.','Hago la cama.','Jag bäddar sängen.',['lit','couette','oreiller','drap'])]},
+ {id:'habille',n:w("Je m'habille",'I get dressed','Ich ziehe mich an','Me visto','Jag klär på mig'),s:[
+  st("J'ouvre l'armoire.",'I open the wardrobe.','Ich öffne den Kleiderschrank.','Abro el armario.','Jag öppnar garderoben.',['armoire']),
+  {tm:w('Je choisis {x}.','I choose {x}.','Ich wähle {x}.','Elijo {x}.','Jag väljer {x}.'),o:['armoire'],slot:'armoire'},
+  st("Je ferme l'armoire.",'I close the wardrobe.','Ich schließe den Kleiderschrank.','Cierro el armario.','Jag stänger garderoben.',['armoire']),
+  st("Je m'habille.",'I get dressed.','Ich ziehe mich an.','Me visto.','Jag klär på mig.',['moi'])]},
+ {id:'draps',n:w('Je change les draps','I change the sheets','Ich wechsle die Bettwäsche','Cambio las sábanas','Jag byter lakan'),s:[
+  st("J'enlève la taie d'oreiller.",'I take off the pillowcase.','Ich ziehe den Kissenbezug ab.','Quito la funda de la almohada.','Jag tar av örngottet.',['oreiller']),
+  st("J'enlève la housse de couette.",'I take off the duvet cover.','Ich ziehe den Bettbezug ab.','Quito la funda del edredón.','Jag tar av påslakanet.',['couette']),
+  st("J'enlève le drap.",'I take off the sheet.','Ich ziehe das Laken ab.','Quito la sábana.','Jag tar av lakanet.',['drap']),
+  st("Je prends des draps propres dans l'armoire.",'I take clean sheets from the wardrobe.','Ich nehme saubere Bettwäsche aus dem Kleiderschrank.','Cojo sábanas limpias del armario.','Jag tar rena lakan ur garderoben.',['armoire']),
+  st('Je mets le drap sur le matelas.','I put the sheet on the mattress.','Ich ziehe das Laken über die Matratze.','Pongo la sábana en el colchón.','Jag lägger lakanet på madrassen.',['drap','lit']),
+  st('Je mets la housse sur la couette.','I put the cover on the duvet.','Ich beziehe die Bettdecke.','Pongo la funda al edredón.','Jag sätter påslakanet på täcket.',['couette']),
+  st("Je mets la taie sur l'oreiller.",'I put the pillowcase on the pillow.','Ich beziehe das Kopfkissen.','Pongo la funda a la almohada.','Jag sätter örngottet på kudden.',['oreiller']),
+  st('Je mets les draps sales au linge.','I put the dirty sheets in the laundry.','Ich lege die schmutzige Bettwäsche in die Wäsche.','Echo las sábanas sucias a lavar.','Jag lägger de smutsiga lakanen i tvätten.',['drap'])]},
+ {id:'menage',n:w('Je fais le ménage','I do the cleaning','Ich mache sauber','Hago la limpieza','Jag städar'),s:[
+  st("J'ouvre la fenêtre pour aérer.",'I open the window to air the room.','Ich öffne das Fenster zum Lüften.','Abro la ventana para ventilar.','Jag öppnar fönstret för att vädra.',['fenetre']),
+  st('Je fais le lit.','I make the bed.','Ich mache das Bett.','Hago la cama.','Jag bäddar sängen.',['lit']),
+  st("Je range mes vêtements dans l'armoire.",'I put my clothes away in the wardrobe.','Ich räume meine Kleidung in den Kleiderschrank.','Guardo mi ropa en el armario.','Jag lägger in mina kläder i garderoben.',['armoire']),
+  st("J'époussette la table de chevet.",'I dust the bedside table.','Ich staube den Nachttisch ab.','Quito el polvo de la mesilla de noche.','Jag dammar av nattduksbordet.',['chevet']),
+  st('Je nettoie le miroir.','I clean the mirror.','Ich putze den Spiegel.','Limpio el espejo.','Jag putsar spegeln.',['miroir']),
+  st("Je passe l'aspirateur.",'I vacuum the floor.','Ich sauge Staub.','Paso la aspiradora.','Jag dammsuger.',[]),
+  st('Je ferme la fenêtre.','I close the window.','Ich schließe das Fenster.','Cierro la ventana.','Jag stänger fönstret.',['fenetre'])]}
+];
+const FL={fr:'<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
+ en:'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>',
+ de:'<rect width="30" height="7" fill="#000"/><rect y="6.6" width="30" height="7" fill="#D00"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
+ es:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+ sv:'<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>'};
+
+/* ---------- état ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const P=ld('ws-prefs',{});
+const st8={a:P.a||'fr',tg:P.tg||'en',seq:0,step:0,view:'step',obj:'',flip:false,slot:P.slot||'',sel:P.sel||{},quiz:null,hide:{pc:false,sc:false}};
+if(st8.tg===st8.a)st8.tg=st8.a==='en'?'fr':'en';
+const save=()=>sv('ws-prefs',{a:st8.a,tg:st8.tg,slot:st8.slot,sel:st8.sel});
+let MINE=ld('ws-words',[]);
+const saveWords=()=>{sv('ws-words',MINE);writeAuto()};
+const D=()=>st8.tg,A=()=>st8.a;
+const f=(s,v)=>s.replace(/\{(\w)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
 const tr=(k,l,v)=>f(U[k][l],typeof v==='function'?v(l):v);
-const bi=(k,v)=>`${esc(tr(k,L1(),v))}<span class="bi">${esc(tr(k,L2(),v))}</span>`;
-const two=(k,v)=>tr(k,L1(),v)+' · '+tr(k,L2(),v);
+const bi=(k,v)=>`${esc(tr(k,D(),v))}<span class="bi">${esc(tr(k,A(),v))}</span>`;
+const hb=(k,v)=>`${esc(tr(k,A(),v))}<span class="bi">${esc(tr(k,D(),v))}</span>`;
+const two=(k,v)=>tr(k,D(),v)+' · '+tr(k,A(),v);
+const flag=l=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FL[l]}</svg>`;
+
+/* ---------- arbre des objets ---------- */
+const N={},IND={};
+Object.entries(O).forEach(([k,o])=>N[k]={w:o[0],kids:[]});
+const grow=(par,list)=>list.forEach(([id,wd,ind,sub])=>{const p=par+'/'+id;N[p]={w:wd,kids:[]};N[par].kids.push(p);if(ind)IND[p]=ind;if(sub)grow(p,sub)});
+Object.entries(C).forEach(([k,l])=>grow(k,l));
+function node(p){
+  const seg=p.split('/').pop();
+  if(seg.startsWith('u:')){const m=MINE.find(x=>x.id===seg.slice(2));return m?{w:m.w,mine:m}:null}
+  return N[p]||null;
+}
+const kidsOf=p=>[...((N[p]&&N[p].kids)||[]),...MINE.filter(m=>m.p===p).sort((a,b)=>a.t-b.t).map(m=>p+'/u:'+m.id)];
 const wl=(n,l)=>n.w[l]||U.totr[l];
-function sayBtns(txt){
-  return [state.tg].filter(l=>txt[l]).map(l=>{const o=l===state.a?state.tg:state.a;return `<button type="button" data-say="${l}" data-txt="${esc(txt[l])}">${esc(tr('listen',l,{x:LN[l][l]}))}<span class="bi">${esc(tr('listen',o,{x:LN[o][l]}))}</span></button>`}).join('');
+const isBox=p=>{const n=node(p);return n&&(!n.mine||n.mine.box||kidsOf(p).length>0)};
+const leaves=p=>kidsOf(p).flatMap(k=>(N[k]&&N[k].kids.length)?leaves(k):[k,...leaves(k)]).filter(k=>!/\/(serviettes|draps)$/.test(k));
+function indef(p,l){const n=node(p);if(!n)return'';if(IND[p])return IND[p][l];let o=n.w[l]||'';if(n.mine&&l==='de')o=o.replace(/^der /,'den ');return o}
+const stepT=s=>s.slot?Object.fromEntries(LG.map(l=>[l,s.tm[l].replace('{x}',st8.slot&&node(st8.slot)?indef(st8.slot,l):SLOTDEF[l])])):s.t;
+
+/* ---------- voix ---------- */
+let TTS=null;
+(async()=>{try{if(window.claude&&window.claude.use)TTS=await window.claude.use('tts')}catch(e){}})();
+function toast(k,v){const h=$('hint');if(!h)return;h.innerHTML=bi(k,v);h.style.color='var(--acc)';clearTimeout(toast.t);toast.t=setTimeout(()=>{h.style.color='';h.innerHTML=bi('hint')},5000)}
+function browserSay(text,l){return new Promise(res=>{try{
+  const vs=speechSynthesis.getVoices(),c=VOICE[l].toLowerCase(),nl=v=>v.lang.replace('_','-').toLowerCase();
+  const v=vs.find(v=>nl(v)===c&&/google|natural|neural|premium|enhanced/i.test(v.name))||vs.find(v=>nl(v)===c)||vs.find(v=>nl(v).startsWith(l+'-'));
+  if(!v){toast('novoice',u=>({x:NAME[u][l]}));setTimeout(res,1200);return}
+  const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;u.onend=u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u);
+}catch(e){res()}})}
+async function say(text,l){
+  if(TTS){try{await TTS.speak(text,{language:VOICE[l]});return}catch(e){if(e&&e.code==='viewer_stopped')throw e;if(e&&e.code==='not_granted')TTS=null}}
+  await browserSay(text,l);
 }
-function mark(keys){
-  document.querySelectorAll('.obj').forEach(g=>g.classList.toggle('on',keys.includes(g.dataset.k)));
+try{speechSynthesis.getVoices()}catch(e){}
+const sayBtn=t=>t&&t[D()]?`<button type="button" data-say="${esc(t[D()])}">${esc(tr('listen',D(),{x:NAME[D()][D()]}))}<span class="bi">${esc(tr('listen',A(),{x:NAME[A()][D()]}))}</span></button>`:'';
+
+/* ---------- accueil ---------- */
+const base=(()=>{const c=document.querySelector('#scene svg').cloneNode(true);c.removeAttribute('role');c.querySelectorAll('.obj').forEach(g=>{g.removeAttribute('class');g.removeAttribute('tabindex');g.removeAttribute('role')});const l=c.querySelector('#labels');if(l)l.remove();return c.outerHTML})();
+const MODS=[[ROOM,1],[w('la salle de bain','the bathroom','das Badezimmer','el baño','badrummet')],[w('la cuisine','the kitchen','die Küche','la cocina','köket')],[w('le bureau','the office','das Büro','la oficina','kontoret')],[w('la gare','the station','der Bahnhof','la estación','stationen')]];
+function home(){
+  const a=A(),t=D(),nm=l=>cap(NAME[l][l]);
+  $('tag').innerHTML=`<span>${esc(U.tag[a])}</span><span>${esc(U.tag[t])}</span>`;
+  $('la').innerHTML=hb('mylang');$('lt').innerHTML=hb('learn');
+  $('ba').innerHTML=flag(a)+esc(nm(a));$('bt').innerHTML=flag(t)+esc(nm(t));
+  const opts=(k,other)=>LG.map(l=>`<button type="button" role="option" data-pick="${k}" data-v="${l}" aria-selected="${st8[k]===l}" ${l===other?'disabled':''}>${flag(l)}${esc(nm(l))}</button>`).join('');
+  $('pa').innerHTML=opts('a',t);$('pt').innerHTML=opts('tg',a);
+  $('enter').innerHTML=`<span>${hb('enter')}</span><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M3 9H29M21 2L30 9L21 16" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $('hpic').innerHTML=base.replace(/<\/svg>$/,Object.values(O).map(o=>`<text class="lbl" x="${o[1]}" y="${o[2]}">${esc(o[0][t])}</text>`).join('')+'</svg>');
+  $('mods').innerHTML=MODS.map(([m,on])=>`<button type="button" class="mod" ${on?'data-go="lever"':'disabled'}><div class="pic">${on?base:esc(U.soon[a])+' · '+esc(U.soon[t])}</div><div class="tx">${esc(cap(m[a]))}<span class="bi">${esc(cap(m[t]))}</span></div></button>`).join('');
 }
-function header(){
-  const sq=S[state.seq];
-  $('t1').textContent=sq.n[L1()];$('t2').textContent=sq.n[L2()];
-  document.title=$('app').hidden?U.tagline[state.a]:sq.n[L1()];
-  const nm=l=>cap(LN[l][l]);
-  $('dda').innerHTML=flag(state.a)+esc(nm(state.a));$('ddt').innerHTML=flag(state.tg)+esc(nm(state.tg));
-  const opts=(k,other)=>Object.keys(NAMES).map(l=>`<button type="button" role="option" data-pick="${k}" data-v="${l}" aria-selected="${state[k]===l}" ${l===other?'disabled':''}>${flag(l)}${esc(nm(l))}</button>`).join('');
-  $('ddla').innerHTML=opts('a',state.tg);$('ddlt').innerHTML=opts('tg',state.a);
-  $('ddal').innerHTML=bi('mylang');$('ddtl').innerHTML=bi('learn');
-  document.documentElement.lang=L1();
-  $('homeb').innerHTML=bi('home');$('mineb').innerHTML=bi('mywords');
+
+/* ---------- module ---------- */
+function mark(keys){document.querySelectorAll('#scene .obj').forEach(g=>g.classList.toggle('on',keys.includes(g.dataset.k)))}
+function head(){
+  $('t1').textContent=cap(ROOM[D()]);$('t2').textContent=cap(ROOM[A()]);
+  $('bm').innerHTML=bi('mywords');$('bh').innerHTML=bi('home');$('hint').innerHTML=bi('hint');
+  $('tabs').innerHTML=S.map((q,i)=>`<button type="button" data-seq="${i}" aria-pressed="${i===st8.seq}">${i+1}. ${esc(q.n[D()])}<span class="bi">${esc(q.n[A()])}</span></button>`).join('');
+  $('labels').innerHTML=Object.values(O).map(o=>`<text class="lbl" x="${o[1]}" y="${o[2]}">${esc(o[0][D()])}</text>`).join('');
+  document.querySelectorAll('#scene .obj').forEach(g=>g.setAttribute('aria-label',O[g.dataset.k][0][D()]));
   document.querySelectorAll('.wx').forEach(b=>{b.setAttribute('aria-label',two('closew'));b.title=two('closew')});
-  $('restore').setAttribute('aria-label',two('restore'));$('restore').title=two('restore');
-  $('playall').innerHTML=bi(PLAY.on?'stop':'playall');
-  const nx=S[state.seq+1];
-  $('nextpage').innerHTML=`<span>${nx?esc(nx.n[L1()])+'<span class="bi">'+esc(nx.n[L2()])+'</span>':bi('home')}<span class="bi">${esc(tr('nextp',L1()))} · ${esc(tr('nextp',L2()))}</span></span><svg class="arr" viewBox="0 0 60 30" aria-hidden="true"><path d="M5 15H50M37 4L52 15L37 26" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  homeView();
-  $('hint').innerHTML=bi('hint');
-  $('prev').innerHTML=bi('prev');$('next').innerHTML=bi('next');$('quizb').innerHTML=bi('startquiz');
-  $('tabs').innerHTML=S.map((q,i)=>`<button type="button" data-seq="${i}" aria-pressed="${i===state.seq}">${esc(q.n[L1()])}<span class="bi">${esc(q.n[L2()])}</span></button>`).join('');
-  $('labels').innerHTML=Object.entries(O).map(([k,o])=>`<text class="lbl" x="${o.x}" y="${o.y}">${esc(o.w[L1()])}</text>`).join('');
-  $('sqh').innerHTML=`${esc(sq.n[L1()])}<span class="bi">${esc(sq.n[L2()])}</span>`;
+  $('restore').setAttribute('aria-label',two('restore'));
+  document.title=cap(ROOM[D()]);document.documentElement.lang=D();
 }
-function steps(){
-  const sq=S[state.seq];
-  $('steps').innerHTML=sq.s.map((s,i)=>`<li><button type="button" data-step="${i}" ${state.view==='step'&&i===state.step?'style="border-color:var(--acc);background:var(--soft)"':''}>${i+1}. ${esc(s.t[L1()])}<small>${esc(s.t[L2()])}</small></button></li>`).join('');
+function seqCard(){
+  const q=S[st8.seq],nx=S[st8.seq+1];
+  $('seq').innerHTML=`<h2 style="font-size:22px">${esc(tr('seqn',D(),{a:st8.seq+1}))} : ${esc(q.n[D()])}<span class="bi">${esc(tr('seqn',A(),{a:st8.seq+1}))} : ${esc(q.n[A()])}</span></h2>
+  <div class="row"><button type="button" class="main" data-play="1">${bi(PLAY.on?'stop':'playall')}</button></div>
+  <ol class="list">${q.s.map((s,i)=>{const t=stepT(s);return `<li class="${st8.view==='step'&&i===st8.step?'cur':''}"><button type="button" data-step="${i}">${i+1}. ${esc(t[D()])}<small>${esc(t[A()])}</small></button></li>`}).join('')}</ol>
+  <div class="row"><button type="button" data-step="${st8.step-1}">${bi('prev')}</button><button type="button" data-step="${st8.step+1}">${bi('next')}</button><button type="button" class="main" data-q="setup">${bi('startquiz')}</button></div>
+  <button type="button" class="next" id="nextp" data-nextp="1"><span>${nx?esc(nx.n[D()])+'<span class="bi">'+esc(nx.n[A()])+'</span>':bi('home')}<span class="bi">${esc(two('nextp'))}</span></span><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M5 15H50M37 4L52 15L37 26" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 }
+const crumbs=p=>{const sg=p.split('/');return [`<button type="button" data-back="1">${esc(ROOM[D()])}</button>`].concat(sg.slice(0,-1).map((x,i)=>{const pp=sg.slice(0,i+1).join('/'),n=node(pp);return n?`<button type="button" data-obj="${esc(pp)}">${esc(wl(n,D()))}</button>`:''})).join(' › ')};
+const ph=l=>{const IN=w('En ','In ','Auf ','En ','På ');return IN[D()]+NAME[D()][l]+' · '+IN[A()]+NAME[A()][l]};
 function pane(){
   const p=$('pane');
-  if(state.view==='mine'){minePane(p);return}
-  if(state.view==='quizset'||state.view==='quiz'){quizPane(p);return}
-  if(state.view==='exit'){
-    mark(['porte']);
-    const hall=w('le couloir','the hallway','der Flur','el pasillo','hallen');
-    p.innerHTML=`<div class="kind">${bi('leave')}</div><div class="w1">${esc(hall[L1()])}</div><div class="w2">${esc(hall[L2()])}</div><p>${bi('nextmod')}</p><button class="exit" type="button" data-back="1">${bi('back')}</button>`;
-    return;
-  }
-  if(state.view==='obj'){
-    const k=state.obj,n=node(k);
-    if(!n){state.view='step';steps();pane();return}
-    const segs=k.split('/'),top=segs[0];mark([top]);
-    const room=w('la chambre','the bedroom','das Schlafzimmer','el dormitorio','sovrummet');
-    const crumb=['<button type="button" data-back="1">'+esc(room[L1()])+'</button>']
-      .concat(segs.slice(0,-1).map((s,i)=>{const pp=segs.slice(0,i+1).join('/'),nn=node(pp);return nn?`<button type="button" data-obj="${esc(pp)}">${esc(wl(nn,L1()))}</button>`:''}))
-      .join(' › ');
-    const uses=[];if(segs.length===1)S.forEach((q,qi)=>q.s.forEach((s,si)=>{if(s.o.includes(k))uses.push({qi,si,s,q})}));
-    const ks=kidsOf(k);
-    const tg=state.tg,ml=n.mine?[L1(),L2()].find(l=>!n.w[l])||null:null;
-    const act=ACT[top],leaf=segs.length>1&&!(N[k]&&N[k].kids.length);
+  if(st8.view==='mine')return minePane(p);
+  if(st8.view==='quizset'||st8.view==='quiz')return quizPane(p);
+  if(st8.view==='obj'){
+    const k=st8.obj,n=node(k);if(!n){st8.view='step';return pane()}
+    const sg=k.split('/'),top=sg[0];mark([top]);
+    const ks=kidsOf(k),box=isBox(k),miss=n.mine?[D(),A()].find(l=>!n.w[l]):null;
     let phr='';
-    if(act&&leaf){
-      const id=segs[segs.length-1];
-      const s=l=>{let o=!n.mine&&IND[id]?IND[id][l]:n.w[l];if(!o)return'';if(n.mine&&l==='de')o=o.replace(/^der /,'den ');return act[l]+' '+o+'.'};
-      const t=w(s('fr'),s('en'),s('de'),s('es'),s('sv'));
-      phr=`<div class="phrase"><div class="p1">${esc(t[L1()]||U.totr[L1()])}</div><div class="p2">${esc(t[L2()]||U.totr[L2()])}</div><div class="say">${sayBtns(t)}</div></div>`;
-    }
-    const ph=l=>IN[L1()]+LN[L1()][l]+' · '+IN[L2()]+LN[L2()][l];
-    p.innerHTML=`<div class="phead"><nav class="crumb" aria-label="Chemin">${crumb}</nav><button type="button" class="xb" data-close="1">${bi('close')}</button></div>
-    <div class="w1">${esc(wl(n,L1()))}</div><div class="w2">${esc(wl(n,L2()))}</div>
-    <div class="say">${sayBtns(n.w)}</div>
-    ${phr}
-    ${k==='porte'?`<button class="exit" type="button" data-exit="1">${bi('exit')}</button>`:''}
-    ${ml?`<h3>${bi('addtr')}</h3><form class="add" data-tr="${esc(n.mine.id)}" data-l="${ml}"><input id="trx" aria-label="${esc(ph(ml))}" placeholder="${esc(ph(ml))}" required><span></span><button type="submit">${bi('bsave')}</button></form>`:''}
-    <div class="lh"><h3>${bi('inside')}</h3>${ks.length?`<button type="button" class="xb flipb" data-flip="1" aria-pressed="${!!state.flip}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${bi('fliplist')}</span></button>`:''}</div>
-    ${ks.length>10?`<input id="kf" type="search" aria-label="${esc(two('filter'))}" placeholder="${esc(two('filter'))}">`:''}${ks.length?`<div class="kids list" id="kl">${ks.map(kp=>{const c=node(kp);if(!c)return'';const box=kidsOf(kp).length;return `<button type="button" class="${c.mine?'mine':''}${box?' box':''}" data-obj="${esc(kp)}" data-f="${esc((wl(c,L1())+' '+wl(c,L2())).toLowerCase())}">${esc(wl(c,state.flip?L2():L1()))}${box?' ›':''}<small>${esc(wl(c,state.flip?L1():L2()))}</small></button>`}).join('')}</div>`:`<p class="note">${bi('empty')}</p>`}
+    if(top==='armoire'&&sg.length>1&&!(N[k]&&N[k].kids.length)){const t=Object.fromEntries(LG.map(l=>[l,indef(k,l)?TAKE[l]+' '+indef(k,l)+'.':'']));phr=`<div class="phrase"><div class="w1" style="font-size:22px">${esc(t[D()]||U.totr[D()])}</div><div class="w2">${esc(t[A()]||U.totr[A()])}</div><div class="row">${sayBtn(t)}</div></div>`}
+    const uses=sg.length===1?S.flatMap((q,qi)=>q.s.map((s,si)=>({q,qi,s,si})).filter(x=>x.s.o.includes(k))):[];
+    p.innerHTML=`<div class="phead"><nav class="crumb">${crumbs(k)}</nav><button type="button" data-close="1">${bi('close')}</button></div>
+    <div class="w1">${esc(wl(n,D()))}</div><div class="w2">${esc(wl(n,A()))}</div><div class="row">${sayBtn(n.w)}</div>${phr}
+    ${miss?`<h3>${bi('addtr')}</h3><form class="add" data-tr="${esc(n.mine.id)}" data-l="${miss}"><input type="text" id="trx" placeholder="${esc(ph(miss))}" aria-label="${esc(ph(miss))}" required><span></span><button type="submit">${bi('bsave')}</button></form>`:''}
+    ${box?`<div class="lh"><h3>${bi('inside')}</h3>${ks.length?`<button type="button" class="flip" data-flip="1" aria-pressed="${st8.flip}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${bi('flip')}</span></button>`:''}</div>
+    ${ks.length>10?`<input type="search" id="kf" placeholder="${esc(two('filter'))}" aria-label="${esc(two('filter'))}" style="margin-top:8px">`:''}
+    ${ks.length?`<div class="kids" id="kl">${ks.map(c=>{const m=node(c);if(!m)return'';const a=st8.flip?A():D(),b=st8.flip?D():A(),sub=kidsOf(c).length;return `<button type="button" class="${m.mine?'mine':''}" data-obj="${esc(c)}" data-f="${esc((wl(m,D())+' '+wl(m,A())).toLowerCase())}">${esc(wl(m,a))}${sub?' ›':''}<small>${esc(wl(m,b))}</small></button>`}).join('')}</div>`:`<p class="note">${bi('empty')}</p>`}
     <h3>${bi('add')}</h3>
-    <form class="add" data-add="${esc(k)}"><input id="a1" aria-label="${esc(ph(L1()))}" placeholder="${esc(ph(L1()))}" required><input id="a2" aria-label="${esc(ph(L2()))}" placeholder="${esc(ph(L2()))}"><button type="submit">${bi('badd')}</button></form><div class="kids" id="sug" aria-live="polite"></div>
-    <p class="note">${bi(db?'sdb':'sloc')}</p>${isFrEn()?`<p class="note">${bi('credit')} <a href="licences/freedict-gpl.txt" target="_blank" rel="noopener">GPL</a></p>`:''}<p class="note">${bi('mine')}</p>
-    ${n.mine?`<button class="del" type="button" data-del="${esc(k)}">${bi('del')}</button>`:''}
-    ${uses.length?`<h3>${bi('inseq')}</h3><ul class="in">${uses.map(u=>`<li><button type="button" data-go="${u.qi}-${u.si}">${esc(u.s.t[L1()])}<small>${esc(u.s.t[L2()])} · ${esc(u.q.n[L1()])}</small></button></li>`).join('')}</ul>`:''}`;
+    <form class="add" data-add="${esc(k)}"><input type="text" id="a1" placeholder="${esc(ph(D()))}" aria-label="${esc(ph(D()))}" required><input type="text" id="a2" placeholder="${esc(ph(A()))}" aria-label="${esc(ph(A()))}"><button type="submit">${bi('badd')}</button><label class="chk"><input type="checkbox" id="abox"><span>${bi('canhold')}</span></label></form>
+    <div class="kids" id="sug" style="max-height:none"></div>
+    <p class="note">${bi('kept')}</p>${pairOK()?`<p class="note">${bi('credit')} <a href="licences/freedict-gpl.txt" target="_blank" rel="noopener">GPL</a></p>`:''}`:''}
+    ${n.mine?`<label class="chk" style="margin-top:14px"><input type="checkbox" data-box="${esc(n.mine.id)}" ${n.mine.box?'checked':''}><span>${bi('canhold')}</span></label><div class="row"><button type="button" data-del="${esc(k)}">${bi('del')}</button></div>`:''}
+    ${uses.length?`<h3>${bi('inseq')}</h3><ul class="list">${uses.map(u=>{const t=stepT(u.s);return `<li><button type="button" data-goto="${u.qi}-${u.si}">${esc(t[D()])}<small>${esc(t[A()])} · ${esc(u.q.n[D()])}</small></button></li>`}).join('')}</ul>`:''}`;
     return;
   }
-  const sq=S[state.seq],s=sq.s[state.step];mark(s.o);
-  p.innerHTML=`<div class="kind">${bi('step',{a:state.step+1,b:sq.s.length})}</div><div class="w1">${esc(s.t[L1()])}</div><div class="w2">${esc(s.t[L2()])}</div>
-  <div class="say">${sayBtns(s.t)}</div>
-  <div class="chips">${s.o.map(k=>`<button type="button" data-obj="${k}">${esc(O[k].w[L1()])} · ${esc(O[k].w[L2()])}</button>`).join('')}</div>
-  ${state.step===sq.s.length-1?`<div class="phrase"><p style="margin:0">${bi('endseq')}</p><div class="qbar"><button type="button" class="main" data-q="setup">${bi('startquiz')}</button></div></div>`:''}`;
+  const q=S[st8.seq],s=q.s[st8.step],t=stepT(s);mark(s.o);
+  p.innerHTML=`<div class="kind">${bi('step',{a:st8.step+1,b:q.s.length})}</div><div class="w1">${esc(t[D()])}</div><div class="w2">${esc(t[A()])}</div>
+  <div class="row">${sayBtn(t)}</div>
+  <div class="row">${s.o.map(k=>`<button type="button" data-obj="${k}">${esc(O[k][0][D()])} · ${esc(O[k][0][A()])}</button>`).join('')}</div>
+  ${s.slot?`<h3>${bi('pickc')}</h3><div class="kids">${leaves(s.slot).map(k=>{const n=node(k);return n?`<button type="button" class="${n.mine?'mine':''} ${st8.slot===k?'sel':''}" data-slot="${esc(k)}">${esc(wl(n,D()))}<small>${esc(wl(n,A()))}</small></button>`:''}).join('')}</div><div class="row"><button type="button" data-obj="${s.slot}">${bi('addc')}</button></div>`:''}
+  ${st8.step===q.s.length-1?`<div class="phrase"><p style="margin:0">${bi('endseq')}</p><div class="row"><button type="button" class="main" data-q="setup">${bi('startquiz')}</button></div></div>`:''}`;
 }
+function render(){head();seqCard();pane();applyHide()}
+function openObj(k){if(st8.hide.pc){st8.hide.pc=false}if(!k.includes('/')&&st8.obj!==k)st8.flip=false;st8.view='obj';st8.obj=k;stopPlay();seqCard();pane();applyHide()}
+function closeObj(){if(st8.view!=='obj')return;const sg=st8.obj.split('/');if(sg.length>1)st8.obj=sg.slice(0,-1).join('/');else{st8.view='step';st8.flip=false;seqCard()}pane()}
+function goStep(i){const n=S[st8.seq].s.length;st8.step=(i+n)%n;st8.view='step';seqCard();pane()}
+function applyHide(){$('pc').hidden=st8.hide.pc;$('sc').hidden=st8.hide.sc;const solo=st8.hide.pc&&st8.hide.sc;document.body.classList.toggle('solo',solo);if(solo)mark([])}
+
+/* ---------- lecture de séquence ---------- */
+const PLAY={on:false,run:0};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stopPlay(){if(!PLAY.on)return;PLAY.on=false;PLAY.run++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}seqCard()}
+async function playAll(){
+  const run=++PLAY.run,q=S[st8.seq];PLAY.on=true;
+  try{for(let i=0;i<q.s.length;i++){if(run!==PLAY.run)return;goStep(i);await say(stepT(q.s[i])[D()],D());if(run!==PLAY.run)return;await wait(900)}}catch(e){}
+  if(run!==PLAY.run)return;PLAY.on=false;seqCard();const n=$('nextp');n.classList.add('glow');n.focus();
+}
+
+/* ---------- quiz ---------- */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function pool(si){
-  const sq=S[si],it=sq.s.map((s,i)=>({id:'p'+i,kind:'phrases',w:s.t}));
-  [...new Set(sq.s.flatMap(s=>s.o))].forEach(k=>it.push({id:'o:'+k,kind:'words',w:O[k].w}));
-  return it;
-}
-const ALLW=()=>Object.values(O).map(o=>o.w).concat(Object.keys(N).filter(k=>k.includes('/')).map(k=>N[k].w));
-const ALLP=()=>S.flatMap(q=>q.s.map(s=>s.t));
-function selOf(si){const id=S[si].id,all=pool(si).map(x=>x.id);const v=state.sel[id];return Array.isArray(v)?v.filter(x=>all.includes(x)):all}
+function pool(qi){const q=S[qi],it=q.s.map((s,i)=>({id:'p'+i,k:'phrases',w:stepT(s)}));[...new Set(q.s.flatMap(s=>s.o))].forEach(k=>it.push({id:'o:'+k,k:'words',w:O[k][0]}));return it}
+const selOf=qi=>{const all=pool(qi).map(x=>x.id),v=st8.sel[S[qi].id];return Array.isArray(v)?v.filter(x=>all.includes(x)):all};
 function startQuiz(items){
-  const l2=L2();
-  const qs=shuf(items).map(it=>{
-    const right=it.w[l2],src=(it.kind==='words'?ALLW():ALLP()).map(w=>w[l2]).filter(x=>x&&x!==right);
-    return {it,right,opts:shuf([right,...shuf([...new Set(src)]).slice(0,3)]),ans:null};
-  });
-  state.quiz={qs,i:0,l1:L1(),l2};state.view='quiz';steps();pane();
+  const a=A(),src=k=>k==='words'?Object.values(N).map(n=>n.w):S.flatMap(q=>q.s.map(stepT));
+  st8.quiz={i:0,qs:shuf(items).map(it=>{const r=it.w[a];return {it,r,o:shuf([r,...shuf([...new Set(src(it.k).map(x=>x[a]).filter(x=>x&&x!==r))]).slice(0,3)]),ans:null}})};
+  st8.view='quiz';seqCard();pane();
 }
 function quizPane(p){
-  mark([]);
-  const sq=S[state.seq];
-  if(state.view==='quizset'){
-    const sel=selOf(state.seq),it=pool(state.seq);
-    const grp=k=>`<h3>${bi(k)}</h3><div class="chk">${it.filter(x=>x.kind===k).map(x=>`<label><input type="checkbox" id="qc-${esc(x.id)}" data-qi="${esc(x.id)}" ${sel.includes(x.id)?'checked':''}><span>${esc(x.w[L1()])}<small>${esc(x.w[L2()])}</small></span></label>`).join('')}</div>`;
-    p.innerHTML=`<div class="kind">${bi('quiz')} · ${esc(sq.n[L1()])}</div><div class="w1" style="font-size:24px">${bi('choose')}</div>
-    <p class="note">${bi('random')}</p>
-    <div class="qbar"><button type="button" data-q="all">${bi('all')}</button><button type="button" data-q="none">${bi('none')}</button></div>
-    ${grp('words')}${grp('phrases')}
-    <div class="qbar"><button type="button" class="main" data-q="go" ${sel.length?'':'disabled'}>${bi('go',{a:sel.length})}</button><button type="button" data-q="back">${bi('backseq')}</button></div>`;
+  mark([]);const q=S[st8.seq];
+  if(st8.view==='quizset'){
+    const sel=selOf(st8.seq),it=pool(st8.seq);
+    const grp=k=>`<h3>${bi(k)}</h3>${it.filter(x=>x.k===k).map(x=>`<label class="chk" style="margin-top:6px"><input type="checkbox" data-qi="${x.id}" ${sel.includes(x.id)?'checked':''}><span>${esc(x.w[D()])}<span class="bi">${esc(x.w[A()])}</span></span></label>`).join('')}`;
+    p.innerHTML=`<div class="kind">${bi('quiz')}</div><div class="w1" style="font-size:22px">${bi('choose')}</div><p class="note">${bi('random')}</p>
+    <div class="row"><button type="button" data-q="all">${bi('all')}</button><button type="button" data-q="none">${bi('none')}</button></div>${grp('words')}${grp('phrases')}
+    <div class="row"><button type="button" class="main" data-q="go" ${sel.length?'':'disabled'}>${bi('go',{a:sel.length})}</button><button type="button" data-q="back">${bi('backseq')}</button></div>`;
     return;
   }
-  const Q=state.quiz;
+  const Q=st8.quiz;
   if(Q.i>=Q.qs.length){
-    const ok=Q.qs.filter(q=>q.ans===q.right).length,bad=Q.qs.filter(q=>q.ans!==q.right);
-    p.innerHTML=`<div class="kind">${bi('quiz')} · ${esc(sq.n[L1()])}</div><div class="score">${esc(tr('result',L1(),{a:ok,b:Q.qs.length}))}</div><div class="w2">${esc(tr('result',L2(),{a:ok,b:Q.qs.length}))}</div>
-    ${bad.length?`<h3>${bi('review')}</h3><ul class="in">${bad.map(q=>`<li><button type="button" data-say="${Q.l2}" data-txt="${esc(q.right)}">${esc(q.it.w[Q.l1])}<small>${esc(q.right)}</small></button></li>`).join('')}</ul>`:`<p>${bi('perfect')}</p>`}
-    <div class="qbar">${bad.length?`<button type="button" class="main" data-q="redowrong">${bi('redowrong')}</button>`:''}<button type="button" ${bad.length?'':'class="main"'} data-q="redo">${bi('redo')}</button><button type="button" data-q="back">${bi('backseq')}</button></div>`;
+    const ok=Q.qs.filter(x=>x.ans===x.r).length,bad=Q.qs.filter(x=>x.ans!==x.r);
+    p.innerHTML=`<div class="kind">${bi('quiz')}</div><div class="score">${esc(tr('result',D(),{a:ok,b:Q.qs.length}))}</div><div class="w2">${esc(tr('result',A(),{a:ok,b:Q.qs.length}))}</div>
+    ${bad.length?`<h3>${bi('review')}</h3><ul class="list">${bad.map(x=>`<li><button type="button" data-say="${esc(x.it.w[D()])}">${esc(x.it.w[D()])}<small>${esc(x.r)}</small></button></li>`).join('')}</ul>`:`<p>${bi('perfect')}</p>`}
+    <div class="row">${bad.length?`<button type="button" class="main" data-q="redowrong">${bi('redowrong')}</button>`:''}<button type="button" data-q="go">${bi('redo')}</button><button type="button" data-q="back">${bi('backseq')}</button></div>`;
     return;
   }
-  const q=Q.qs[Q.i],done=q.ans!==null;
-  p.innerHTML=`<div class="kind">${bi('q',{a:Q.i+1,b:Q.qs.length})}</div><div class="w1">${esc(q.it.w[Q.l1])}</div>
-  <div class="say">${sayBtns({[Q.l1]:q.it.w[Q.l1]})}</div>
-  <p class="note">${bi('pick')}</p>
-  <div class="opts">${q.opts.map((o,i)=>`<button type="button" data-ans="${i}" ${done?'disabled':''} class="${done&&o===q.right?'ok':done&&o===q.ans?'ko':''}">${esc(o)}</button>`).join('')}</div>
-  ${done?`<p>${q.ans===q.right?bi('right'):bi('wrong')+' <b>'+esc(q.right)+'</b>'}</p><div class="qbar"><button type="button" class="main" data-q="next" id="qnext">${bi('nextq')}</button></div>`:''}`;
+  const x=Q.qs[Q.i],done=x.ans!==null;
+  p.innerHTML=`<div class="kind">${bi('q',{a:Q.i+1,b:Q.qs.length})}</div><div class="w1">${esc(x.it.w[D()])}</div><div class="row">${sayBtn(x.it.w)}</div>
+  <div class="opts">${x.o.map((o,i)=>`<button type="button" data-ans="${i}" ${done?'disabled':''} class="${done&&o===x.r?'ok':done&&o===x.ans?'ko':''}">${esc(o)}</button>`).join('')}</div>
+  ${done?`<p>${x.ans===x.r?bi('right'):bi('wrong')+' <b>'+esc(x.r)+'</b>'}</p><div class="row"><button type="button" class="main" id="qn" data-q="next">${bi('nextq')}</button></div>`:''}`;
 }
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-q],button[data-ans]');if(!b)return;
-  if(b.dataset.ans!=null){const Q=state.quiz,q=Q.qs[Q.i];if(q.ans!==null)return;q.ans=q.opts[+b.dataset.ans];pane();const n=$('qnext');if(n)n.focus();if(q.ans===q.right)speak(q.right,Q.l2);return}
-  const a=b.dataset.q,id=S[state.seq].id;
-  if(a==='setup'){state.view='quizset';steps();pane()}
-  else if(a==='all'){state.sel[id]=pool(state.seq).map(x=>x.id);save();pane()}
-  else if(a==='none'){state.sel[id]=[];save();pane()}
-  else if(a==='go'){const sel=selOf(state.seq);startQuiz(pool(state.seq).filter(x=>sel.includes(x.id)))}
-  else if(a==='next'){state.quiz.i++;pane()}
-  else if(a==='redowrong'){startQuiz(state.quiz.qs.filter(q=>q.ans!==q.right).map(q=>q.it))}
-  else if(a==='redo'){const sel=selOf(state.seq);startQuiz(pool(state.seq).filter(x=>sel.includes(x.id)))}
-  else if(a==='back'){state.view='step';state.quiz=null;steps();pane()}
-});
-document.addEventListener('change',e=>{
-  const c=e.target.closest('input[data-qi]');if(!c)return;
-  const id=S[state.seq].id,cur=selOf(state.seq).filter(x=>x!==c.dataset.qi);
-  if(c.checked)cur.push(c.dataset.qi);state.sel[id]=cur;save();
-  const g=document.querySelector('button[data-q="go"]');if(g){g.innerHTML=bi('go',{a:cur.length});g.disabled=!cur.length}
-});
-const MODS=[
- {id:'chambre',w:w('la chambre','the bedroom','das Schlafzimmer','el dormitorio','sovrummet'),on:true},
- {id:'sdb',w:w('la salle de bain','the bathroom','das Badezimmer','el baño','badrummet')},
- {id:'cuisine',w:w('la cuisine','the kitchen','die Küche','la cocina','köket')},
- {id:'bureau',w:w('le bureau','the office','das Büro','la oficina','kontoret')},
- {id:'gare',w:w('la gare','the station','der Bahnhof','la estación','stationen')}
-];
-let pic='';
-function homeView(){
-  const a=state.a,t=state.tg;
-  $('tag').innerHTML=`<span>${esc(U.tagline[a])}</span><span>${esc(U.tagline[t])}</span>`;
-  const hb=k=>`${esc(U[k][a])}<span class="bi">${esc(U[k][t])}</span>`;
-  $('ddal').innerHTML=hb('mylang');$('ddtl').innerHTML=hb('learn');
-  $('enter').innerHTML='<span>'+hb('enter')+'</span><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M3 9H29M21 2L30 9L21 16" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  if(!pic){const sv=document.querySelector('#scene svg');if(sv){const c=sv.cloneNode(true);c.removeAttribute('role');c.setAttribute('aria-hidden','true');c.querySelectorAll('[tabindex],[id]').forEach(e=>{e.removeAttribute('tabindex');if(!e.closest('defs'))e.removeAttribute('id')});c.querySelectorAll('text').forEach(e=>e.remove());c.querySelectorAll('.obj').forEach(e=>{e.removeAttribute('class');e.removeAttribute('data-k');e.removeAttribute('role');e.removeAttribute('aria-label')});pic=c.outerHTML}}
-  $('hfig').innerHTML=`<div class="frame">${pic}</div>`+[['rideaux','c1'],['reveil','c2'],['couette','c3']].map(([k,c])=>`<span class="hchip ${c}">${esc(O[k].w[a])}<span class="bi">${esc(O[k].w[t])}</span></span>`).join('');
-  $('mods').innerHTML=MODS.map(m=>`<button type="button" class="mod" ${m.on?'data-enter="1"':'disabled'}><div class="pic">${m.on?pic:esc(U.soon[a])+' · '+esc(U.soon[t])}</div><div class="tx">${esc(cap(m.w[a]))}<span class="bi">${esc(cap(m.w[t]))}</span></div></button>`).join('');
+
+/* ---------- dictionnaire ---------- */
+const DICT={};
+const pairOK=()=>!!DICT[[A(),D()].sort().join()];
+async function loadDict(){
+  const key=[A(),D()].sort().join();if(key in DICT)return;DICT[key]=null;
+  for(const [x,y] of [[A(),D()],[D(),A()]]){
+    try{const r=await fetch(`dict-${x}-${y}.json`);if(!r.ok)continue;const j=await r.json(),v=Object.values(j);DICT[key]={[x]:v[0],[y]:v[1]};if(st8.view==='obj')pane();return}catch(e){}
+  }
 }
-function route(){
-  const inApp=location.hash==='#lever';
-  $('home').hidden=inApp;$('app').hidden=!inApp;
-  document.title=inApp?S[state.seq].n[L1()]:U.tagline[state.a];
-  window.scrollTo(0,0);
+const norm=v=>v.toLowerCase().trim().replace(/^(le |la |les |l'|l’|un |une |des |the |an |a |to |der |die |das |el |los |las |en |ett )/,'').trim();
+function suggest(src){
+  const box=$('sug');if(!box)return;
+  const other=src.id==='a1'?'a2':'a1',dst=$(other),from=src.id==='a1'?D():A(),v=src.value.trim();
+  if(!v||dst.value.trim()){box.innerHTML='';return}
+  const d=DICT[[A(),D()].sort().join()];
+  if(!d){box.innerHTML=`<p class="note">${bi('nodict')}</p>`;return}
+  const m=d[from],k=norm(v),r=m[k]||m[k.replace(/(s|x)$/,'')]||[];
+  box.innerHTML=r.length?`<p class="note" style="width:100%">${bi('sug')}</p>`+r.map(x=>`<button type="button" data-fill="${other}" data-v="${esc(x)}">${esc(x)}</button>`).join(''):`<p class="note">${bi('nores')}</p>`;
 }
-window.addEventListener('hashchange',route);
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-enter],[data-home]');if(!b)return;
-  location.hash=b.dataset.enter?'lever':'accueil';
-});
-const HIDE={pane:false,seq:false};
-function applyHide(){
-  $('panec').classList.toggle('gone',HIDE.pane);$('seqc').classList.toggle('gone',HIDE.seq);
-  const solo=HIDE.pane&&HIDE.seq;document.body.classList.toggle('solo',solo);
-  if(solo)mark([]);
-}
-document.addEventListener('click',e=>{
-  const w=e.target.closest('[data-wx]');if(w){HIDE[w.dataset.wx]=true;applyHide();if(!HIDE.pane||!HIDE.seq)return;$('restore').focus();return}
-  if(e.target.closest('[data-restore]')){HIDE.pane=HIDE.seq=false;applyHide();pane();}
-});
-function closeObj(){
-  if(state.view!=='obj')return false;
-  if(!state.obj.includes('/'))state.flip=false;
-  const segs=state.obj.split('/');
-  if(segs.length>1)state.obj=segs.slice(0,-1).join('/');else{state.view='step';steps()}
-  pane();return true;
-}
-document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeObj();else if(e.target.closest('[data-flip]')){state.flip=!state.flip;const f=$('kf'),q=f?f.value:'';pane();const g=$('kf');if(g&&q){g.value=q;g.dispatchEvent(new Event('input',{bubbles:true}))}}});
-document.addEventListener('input',e=>{if(e.target.id!=='kf')return;const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#kl button').forEach(b=>b.hidden=!!q&&!b.dataset.f.includes(q))});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.ddl:not([hidden])')&&!e.target.closest('input'))closeObj()});
-const PLAY={on:false,run:0};
-function browserP(text,lang){
-  return new Promise(res=>{
-    try{
-      const vs=speechSynthesis.getVoices(),code=VOICE[lang].toLowerCase(),nl=v=>v.lang.replace('_','-').toLowerCase();
-      const v=vs.find(v=>nl(v)===code&&/google|natural|neural|premium|enhanced/i.test(v.name))||vs.find(v=>nl(v)===code)||vs.find(v=>nl(v).startsWith(lang+'-'));
-      if(!v){toast('novoice',lang);setTimeout(res,1200);return}
-      const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);
-    }catch(e){res()}
-  });
-}
-async function sayP(text,lang){
-  if(TTS){try{await TTS.speak(text,{language:VOICE[lang]});return}catch(e){if(e&&e.code==='viewer_stopped')throw e;if(e&&e.code==='not_granted')TTS=null}}
-  await browserP(text,lang);
-}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function stopPlay(){if(!PLAY.on)return;PLAY.on=false;PLAY.run++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('#steps li.play').forEach(l=>l.classList.remove('play'));header()}
-async function playAll(){
-  const run=++PLAY.run;PLAY.on=true;$('nextpage').classList.remove('glow');
-  const a=state.tg;render();
-  const sq=S[state.seq];
-  try{
-    for(let i=0;i<sq.s.length;i++){
-      if(run!==PLAY.run)return;
-      state.step=i;state.view='step';steps();pane();
-      const li=document.querySelectorAll('#steps li')[i];if(li){li.classList.add('play');li.scrollIntoView({block:'nearest'})}
-      await sayP(sq.s[i].t[a],a);if(run!==PLAY.run)return;await wait(900);
-    }
-  }catch(e){}
-  if(run!==PLAY.run)return;
-  PLAY.on=false;header();steps();
-  const n=$('nextpage');n.classList.add('glow');n.scrollIntoView({block:'nearest'});n.focus();
-}
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-play]')){PLAY.on?stopPlay():playAll();return}
-  if(e.target.closest('[data-nextpage]')){stopPlay();$('nextpage').classList.remove('glow');if(state.seq<S.length-1){state.seq++;state.step=0;state.view='step';render()}else location.hash='accueil';return}
-  if(PLAY.on&&e.target.closest('[data-step],[data-seq],[data-home],.obj'))stopPlay();
-});
-window.addEventListener('hashchange',stopPlay);
-const LANGS=['fr','en','de','es','sv'];
+
+/* ---------- mes mots : fichier ---------- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clean=v=>String(v||'').replace(/[\t\r\n]+/g,' ').trim();
 function exportText(){
-  const d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const rows=MINE.slice().sort((a,b)=>a.p.localeCompare(b.p)||a.t-b.t).map(m=>[m.id,m.p,m.fr,...LANGS.slice(1).map(l=>(m.tr||{})[l])].map(clean).join('\t'));
-  return ['# Mots ajoutés / Added words – '+ds,'# id\templacement\t'+LANGS.join('\t'),...rows].join('\n')+'\n';
+  const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return ['# Mots ajoutés / Added words – '+ds,'# id\templacement\t'+LG.join('\t')+'\tcontenant',...MINE.slice().sort((a,b)=>a.p.localeCompare(b.p)||a.t-b.t).map(m=>[m.id,m.p,...LG.map(l=>m.w[l]),m.box?'1':'0'].map(clean).join('\t'))].join('\n')+'\n';
 }
-let DLP=null;
 async function exportWords(){
   const txt=exportText(),fn='mes-mots.txt';
-  try{if(!DLP&&window.claude&&window.claude.use)DLP=window.claude.use('downloads');const d=DLP?await DLP:null;if(d){await d.save({filename:fn,data:txt});return}}catch(e){if(e&&e.code&&e.code!=='unavailable'){toast('expfail','fr');return}}
-  try{const u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('expfail','fr')}
+  try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d){await d.save({filename:fn,data:txt});return}}catch(e){}
+  const u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 function importText(txt){
   let n=0;
   txt.split(/\r?\n/).forEach(line=>{
-    if(!line.trim()||line.startsWith('#'))return;
-    const c=line.split('\t');if(c.length<3)return;
-    const id=clean(c[0])||uid(),p=clean(c[1]),fr=clean(c[2]),tr={};
-    LANGS.slice(1).forEach((l,i)=>{const v=clean(c[3+i]);if(v)tr[l]=v});
-    if(!p||!(fr||Object.keys(tr).length))return;
-    let m=MINE.find(x=>x.id===id)||MINE.find(x=>x.p===p&&fr&&x.fr===fr);
-    if(m){m.fr=fr||m.fr;m.tr=Object.assign({},m.tr,tr)}else{m={id,p,fr,tr,t:Date.now()+n};MINE.push(m)}
-    if(db)db.doc('mots/'+m.id).set(m).catch(()=>{});n++;
+    if(!line.trim()||line.startsWith('#'))return;const c=line.split('\t');if(c.length<3)return;
+    const id=clean(c[0])||uid(),p=clean(c[1]),wd={};LG.forEach((l,i)=>{const v=clean(c[2+i]);if(v)wd[l]=v});
+    if(!p||!Object.keys(wd).length)return;
+    let m=MINE.find(x=>x.id===id)||MINE.find(x=>x.p===p&&wd.fr&&x.w.fr===wd.fr);
+    if(m){Object.assign(m.w,wd);if(c.length>7)m.box=clean(c[7])==='1'}else MINE.push({id,p,w:wd,box:clean(c[7])==='1',t:Date.now()+n});n++;
   });
-  keepLocal();writeAuto();
-  const h=$('hint');if(h){h.innerHTML=bi('imported',{a:n});h.style.color='var(--acc)';setTimeout(()=>{h.style.color='';h.innerHTML=bi('hint')},5000)}
-  pane();
+  saveWords();toast('imported',{a:n});pane();
 }
 const FSOK=typeof window.showSaveFilePicker==='function'&&(()=>{try{return window.top===window.self}catch(e){return false}})();
 const AUTO={h:null,ok:false};
-function idb(mode,fn){return new Promise((res,rej)=>{try{const r=indexedDB.open('wordstorage',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
-if(FSOK)idb('readonly',st=>st.get('file')).then(h=>{if(h){AUTO.h=h;if(state.view==='mine')pane()}}).catch(()=>{});
-async function writeAuto(){
-  if(!AUTO.h||!AUTO.ok)return;
-  try{const w=await AUTO.h.createWritable();await w.write(exportText());await w.close()}catch(e){AUTO.ok=false;if(state.view==='mine')pane()}
-}
-async function startAuto(){
-  try{const h=await window.showSaveFilePicker({suggestedName:'mes-mots.txt',types:[{description:'Texte',accept:{'text/plain':['.txt']}}]});AUTO.h=h;AUTO.ok=true;idb('readwrite',st=>st.put(h,'file')).catch(()=>{});await writeAuto()}catch(e){}
-  pane();
-}
-async function resumeAuto(){
-  try{if(await AUTO.h.requestPermission({mode:'readwrite'})==='granted'){AUTO.ok=true;await writeAuto()}}catch(e){}
-  pane();
-}
-function stopAuto(){AUTO.h=null;AUTO.ok=false;idb('readwrite',st=>st.delete('file')).catch(()=>{});pane()}
+const idb=(mode,fn)=>new Promise((res,rej)=>{try{const r=indexedDB.open('wordstorage',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+if(FSOK)idb('readonly',s=>s.get('file')).then(h=>{if(h)AUTO.h=h}).catch(()=>{});
+async function writeAuto(){if(!AUTO.h||!AUTO.ok)return;try{const w=await AUTO.h.createWritable();await w.write(exportText());await w.close()}catch(e){AUTO.ok=false}}
 function minePane(p){
   mark([]);
-  const list=MINE.slice().sort((a,b)=>a.p.localeCompare(b.p)||a.t-b.t);
-  const where=m=>m.p.split('/').map((x,i,a)=>{const n=node(a.slice(0,i+1).join('/'));return n?wl(n,L1()):''}).join(' › ');
-  const nm=AUTO.h?AUTO.h.name:'';
-  const auto=!FSOK?`<p class="note">${bi('autono')}</p>`:AUTO.h&&AUTO.ok?`<p class="note">${bi('autoon',{x:nm})}</p><div class="qbar"><button type="button" data-autostop="1">${bi('autostop')}</button></div>`:AUTO.h?`<div class="qbar"><button type="button" class="main" data-autoresume="1">${bi('autoresume',{x:nm})}</button><button type="button" data-autostop="1">${bi('autostop')}</button></div>`:`<div class="qbar"><button type="button" data-auto="1">${bi('auto')}</button></div>`;
-  p.innerHTML=`<div class="phead"><div class="w1" style="flex:1">${bi('mywords')}</div><button type="button" class="xb" data-back="1">${bi('close')}</button></div>
-  <p class="note">${bi('mineintro')}</p>
-  ${list.length?`<div class="kids list">${list.map(m=>{const n=node(m.p+'/u:'+m.id);if(!n)return'';return `<button type="button" class="mine" data-obj="${esc(m.p+'/u:'+m.id)}">${esc(wl(n,L1()))}<small>${esc(wl(n,L2()))} · ${esc(where(m))}</small></button>`}).join('')}</div>`:`<p>${bi('nomine')}</p>`}
-  <h3>${bi('filetitle')}</h3>
-  <div class="qbar"><button type="button" class="main" data-exp="1" ${list.length?'':'disabled'}>${bi('exp')}</button><button type="button" data-imp="1">${bi('imp')}</button></div>
-  ${auto}`;
+  const list=MINE.slice().sort((a,b)=>a.p.localeCompare(b.p)||a.t-b.t),nm=AUTO.h?AUTO.h.name:'';
+  const where=m=>m.p.split('/').map((x,i,a)=>{const n=node(a.slice(0,i+1).join('/'));return n?wl(n,D()):''}).join(' › ');
+  p.innerHTML=`<div class="phead"><div class="w1" style="flex:1">${bi('mywords')}</div><button type="button" data-back="1">${bi('close')}</button></div><p class="note">${bi('mineintro')}</p>
+  ${list.length?`<div class="kids">${list.map(m=>`<button type="button" class="mine" data-obj="${esc(m.p+'/u:'+m.id)}">${esc(m.w[D()]||U.totr[D()])}<small>${esc(m.w[A()]||U.totr[A()])} · ${esc(where(m))}</small></button>`).join('')}</div>`:`<p>${bi('nomine')}</p>`}
+  <div class="row"><button type="button" class="main" data-exp="1" ${list.length?'':'disabled'}>${bi('exp')}</button><button type="button" data-imp="1">${bi('imp')}</button></div>
+  ${!FSOK?`<p class="note">${bi('autono')}</p>`:AUTO.h&&AUTO.ok?`<p class="note">${bi('autoon',{x:nm})}</p><div class="row"><button type="button" data-auto="stop">${bi('autostop')}</button></div>`:AUTO.h?`<div class="row"><button type="button" class="main" data-auto="resume">${bi('autoresume',{x:nm})}</button><button type="button" data-auto="stop">${bi('autostop')}</button></div>`:`<div class="row"><button type="button" data-auto="start">${bi('auto')}</button></div>`}`;
 }
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-mine],[data-exp],[data-imp],[data-auto],[data-autoresume],[data-autostop]');if(!b)return;
-  if(b.dataset.mine){if(HIDE.pane){HIDE.pane=false;applyHide()}stopPlay();state.view='mine';steps();pane();if(window.innerWidth<860)$('panec').scrollIntoView({block:'nearest'})}
-  else if(b.dataset.exp)exportWords();
-  else if(b.dataset.imp)$('impf').click();
-  else if(b.dataset.auto)startAuto();
-  else if(b.dataset.autoresume)resumeAuto();
-  else if(b.dataset.autostop)stopAuto();
-});
-$('impf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(importText).catch(()=>{});e.target.value=''});
-let DICT=null,dictBusy=false;
-async function loadDict(){
-  if(!isFrEn()||DICT||dictBusy)return;dictBusy=true;
-  try{const r=await fetch('dict-fr-en.json');if(r.ok)DICT=await r.json()}catch(e){}
-  dictBusy=false;
+async function auto(a){
+  try{
+    if(a==='start'){const h=await window.showSaveFilePicker({suggestedName:'mes-mots.txt',types:[{description:'Texte',accept:{'text/plain':['.txt']}}]});AUTO.h=h;AUTO.ok=true;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});await writeAuto()}
+    else if(a==='resume'){if(await AUTO.h.requestPermission({mode:'readwrite'})==='granted'){AUTO.ok=true;await writeAuto()}}
+    else{AUTO.h=null;AUTO.ok=false;idb('readwrite',s=>s.delete('file')).catch(()=>{})}
+  }catch(e){}
+  pane();
 }
-const norm=v=>v.toLowerCase().trim().replace(/^(le |la |les |l'|l’|un |une |des |the |an |a |to )/,'').trim();
-function lookup(v,from){
-  if(!DICT)return[];const m=from==='fr'?DICT.fe:DICT.ef,k=norm(v);
-  return m[k]||m[k.replace(/(s|x)$/,'')]||[];
-}
-function suggest(src){
-  const box=$('sug');if(!box)return;
-  const dstId=src.id==='a1'?'a2':'a1',dst=$(dstId),from=src.id==='a1'?L1():L2(),to=src.id==='a1'?L2():L1(),v=src.value.trim();
-  if(!v||dst.value.trim()){box.innerHTML='';return}
-  if(!['fr','en'].includes(from)||!['fr','en'].includes(to)){box.innerHTML=`<p class="note">${bi('nodict')}</p>`;return}
-  if(!DICT){loadDict().then(()=>{if(DICT&&src.isConnected)suggest(src)});return}
-  const r=lookup(v,from);
-  box.innerHTML=r.length?`<p class="note" style="width:100%">${bi('sug')}</p>`+r.map(x=>`<button type="button" data-fill="${dstId}" data-v="${esc(x)}">${esc(x)}</button>`).join(''):`<p class="note">${bi('nores')}</p>`;
-}
-let sugT=0;
-document.addEventListener('input',e=>{if(e.target.id==='a1'||e.target.id==='a2'){clearTimeout(sugT);const t=e.target;sugT=setTimeout(()=>suggest(t),180)}});
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-fill]');if(!b)return;const i=$(b.dataset.fill);if(i){i.value=b.dataset.v;i.focus()}$('sug').innerHTML=''});
-function render(){header();steps();pane();loadDict()}
-function openObj(k){if(HIDE.pane){HIDE.pane=false;applyHide()}if(!k.includes('/')&&state.obj!==k)state.flip=false;state.view='obj';state.obj=k;steps();pane()}
-function goStep(i){const n=S[state.seq].s.length;state.step=(i+n)%n;state.view='step';steps();pane()}
 
-document.querySelectorAll('.obj').forEach(g=>{
-  g.setAttribute('aria-label',O[g.dataset.k].w.fr);
-  g.addEventListener('click',()=>openObj(g.dataset.k));
-  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openObj(g.dataset.k)}});
-});
+/* ---------- événements ---------- */
+function route(){const app=location.hash==='#lever';$('home').hidden=app;$('app').hidden=!app;if(app)render();else{stopPlay();home();document.title=U.tag[A()]}window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+const closeDD=()=>document.querySelectorAll('.ddl').forEach(d=>d.hidden=true);
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.say){speak(b.dataset.txt,b.dataset.say)}
-  else if(b.dataset.seq){state.seq=+b.dataset.seq;state.step=0;state.view='step';render()}
-  else if(b.dataset.step){goStep(+b.dataset.step)}
-  else if(b.dataset.obj){openObj(b.dataset.obj)}
-  else if(b.dataset.go){const [q,s]=b.dataset.go.split('-').map(Number);state.seq=q;state.step=s;state.view='step';render()}
-  else if(b.dataset.exit){state.view='exit';steps();pane()}
-  else if(b.dataset.back){state.view='step';steps();pane()}
-});
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function putWord(m){if(db){db.doc('mots/'+m.id).set(m).catch(()=>{})}else keepLocal();writeAuto()}
-document.addEventListener('submit',e=>{
-  const f=e.target.closest('form.add');if(!f)return;e.preventDefault();
-  if(f.dataset.add){
-    const v1=$('a1').value.trim(),v2=$('a2').value.trim();if(!v1)return;
-    const m={id:uid(),p:f.dataset.add,fr:'',tr:{},t:Date.now()};
-    [[L1(),v1],[L2(),v2]].forEach(([l,v])=>{if(!v)return;if(l==='fr')m.fr=v;else m.tr[l]=v});
-    MINE.push(m);putWord(m);pane();const a=$('a1');if(a)a.focus();
-  }else if(f.dataset.tr){
-    const m=MINE.find(x=>x.id===f.dataset.tr),tx=$('trx').value.trim();if(!m||!tx)return;
-    const l=f.dataset.l;if(l==='fr')m.fr=tx;else m.tr=Object.assign({},m.tr,{[l]:tx});putWord(m);pane();
+  const b=e.target.closest('button,[data-k]');if(!b){closeDD();return}const d=b.dataset;
+  if(!d.dd)closeDD();
+  if(d.k)return openObj(d.k);
+  if(d.dd){const l=$(d.dd==='a'?'pa':'pt'),o=l.hidden;closeDD();l.hidden=!o;return}
+  if(d.pick){st8[d.pick]=d.v;save();loadDict();home();return}
+  if(d.go){location.hash=d.go;return}
+  if(d.say!=null)return void say(d.say,D()).catch(()=>{});
+  if(d.seq){stopPlay();st8.seq=+d.seq;st8.step=0;st8.view='step';$('nextp')&&$('nextp').classList.remove('glow');return render()}
+  if(d.step!=null){stopPlay();return goStep(+d.step)}
+  if(d.obj)return openObj(d.obj);
+  if(d.goto){const [q,s]=d.goto.split('-').map(Number);st8.seq=q;st8.step=s;st8.view='step';return render()}
+  if(d.back){st8.view='step';st8.flip=false;seqCard();return pane()}
+  if(d.close)return closeObj();
+  if(d.flip){st8.flip=!st8.flip;return pane()}
+  if(d.slot){st8.slot=d.slot;save();seqCard();return pane()}
+  if(d.wx){st8.hide[d.wx]=true;return applyHide()}
+  if(d.restore){st8.hide.pc=st8.hide.sc=false;applyHide();return pane()}
+  if(d.view==='mine'){st8.hide.pc=false;applyHide();stopPlay();st8.view='mine';seqCard();return pane()}
+  if(d.play)return PLAY.on?stopPlay():playAll();
+  if(d.nextp){stopPlay();if(st8.seq<S.length-1){st8.seq++;st8.step=0;st8.view='step';render()}else location.hash='accueil';return}
+  if(d.fill){const i=$(d.fill);if(i)i.value=d.v;$('sug').innerHTML='';return}
+  if(d.del){const id=d.del.split('/').pop().slice(2);MINE=MINE.filter(m=>m.id!==id&&m.p!==d.del&&!m.p.startsWith(d.del+'/'));saveWords();st8.obj=d.del.split('/').slice(0,-1).join('/');return pane()}
+  if(d.exp)return exportWords();
+  if(d.imp)return $('impf').click();
+  if(d.auto)return auto(d.auto);
+  if(d.ans!=null){const Q=st8.quiz,x=Q.qs[Q.i];if(x.ans!==null)return;x.ans=x.o[+d.ans];pane();if(x.ans===x.r)say(x.it.w[D()],D()).catch(()=>{});const n=$('qn');if(n)n.focus();return}
+  if(d.q){const id=S[st8.seq].id,it=pool(st8.seq),Q=st8.quiz;
+    if(d.q==='setup'){stopPlay();st8.view='quizset';seqCard();return pane()}
+    if(d.q==='all'||d.q==='none'){st8.sel[id]=d.q==='all'?it.map(x=>x.id):[];save();return pane()}
+    if(d.q==='go')return startQuiz(it.filter(x=>selOf(st8.seq).includes(x.id)));
+    if(d.q==='next'){Q.i++;return pane()}
+    if(d.q==='redowrong')return startQuiz(Q.qs.filter(x=>x.ans!==x.r).map(x=>x.it));
+    if(d.q==='back'){st8.view='step';seqCard();return pane()}
   }
 });
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-del]');if(!b)return;
-  const path=b.dataset.del,id=path.split('/').pop().slice(2);
-  const gone=MINE.filter(m=>m.id===id||m.p===path||m.p.startsWith(path+'/'));
-  MINE=MINE.filter(m=>!gone.includes(m));
-  if(db)gone.forEach(m=>db.doc('mots/'+m.id).delete().catch(()=>{}));else keepLocal();writeAuto();
-  state.obj=path.split('/').slice(0,-1).join('/');pane();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!document.querySelector('.ddl:not([hidden])')&&!e.target.closest('input'))closeObj();closeDD()}
+  if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.k){e.preventDefault();openObj(e.target.dataset.k)}
 });
-(async()=>{
-  try{
-    if(!window.claude||!window.claude.use)return;
-    const d=await window.claude.use('db');if(!d)return;
-    db=d;
-    db.collection('mots').onSnapshot(s=>{
-      if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
-      MINE=s.docs.map(x=>Object.assign({},x.data()));writeAuto();if(state.view==='mine'&&!document.activeElement.closest('#pane form'))pane();
-      const f=document.activeElement&&document.activeElement.closest('#pane form');
-      if(state.view==='obj'&&!f)pane();
-    },()=>{});
-    if(state.view==='obj')pane();
-  }catch(e){}
-})();
-function closeDD(){document.querySelectorAll('.ddl').forEach(d=>d.hidden=true);document.querySelectorAll('.ddb').forEach(b=>b.setAttribute('aria-expanded','false'))}
-document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-dd],[data-pick],[data-first]');
-  if(!t){closeDD();return}
-  if(t.dataset.dd){const l=$(t.dataset.dd==='a'?'ddla':'ddlt'),open=l.hidden;closeDD();if(open){l.hidden=false;t.setAttribute('aria-expanded','true');const s=l.querySelector('[aria-selected=true]');if(s)s.focus()}}
-  else if(t.dataset.pick){state[t.dataset.pick]=t.dataset.v;state.pl=null;if(t.dataset.pick==='a')state.aFirst=true;closeDD();save();render();$(t.dataset.pick==='a'?'dda':'ddt').focus()}
+document.addEventListener('submit',e=>{
+  const fm=e.target;e.preventDefault();
+  if(fm.dataset.add){const v1=$('a1').value.trim(),v2=$('a2').value.trim();if(!v1)return;MINE.push({id:uid(),p:fm.dataset.add,w:{[D()]:v1,...(v2?{[A()]:v2}:{})},box:$('abox').checked,t:Date.now()});saveWords();pane();$('a1').focus()}
+  else if(fm.dataset.tr){const m=MINE.find(x=>x.id===fm.dataset.tr),v=$('trx').value.trim();if(m&&v){m.w[fm.dataset.l]=v;saveWords();pane()}}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDD()});
-$('prev').addEventListener('click',()=>goStep(state.step-1));
-$('next').addEventListener('click',()=>goStep(state.step+1));
-document.addEventListener('keydown',e=>{if(e.target.closest('select,input,.ddl'))return;if(e.key==='ArrowRight')goStep(state.step+1);if(e.key==='ArrowLeft')goStep(state.step-1)});
-render();route();
+let sT=0;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='a1'||t.id==='a2'){clearTimeout(sT);sT=setTimeout(()=>suggest(t),180)}
+  if(t.id==='kf'){const q=t.value.toLowerCase().trim();document.querySelectorAll('#kl button').forEach(b=>b.hidden=!!q&&!b.dataset.f.includes(q))}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.box){const m=MINE.find(x=>x.id===t.dataset.box);if(m){m.box=t.checked;saveWords();pane()}}
+  if(t.dataset.qi){const id=S[st8.seq].id,cur=selOf(st8.seq).filter(x=>x!==t.dataset.qi);if(t.checked)cur.push(t.dataset.qi);st8.sel[id]=cur;save();const g=document.querySelector('[data-q="go"]');if(g){g.innerHTML=bi('go',{a:cur.length});g.disabled=!cur.length}}
+  if(t.id==='impf'){const fl=t.files&&t.files[0];if(fl)fl.text().then(importText);t.value=''}
+});
+loadDict();route();
 }
 </script>
 </body>
