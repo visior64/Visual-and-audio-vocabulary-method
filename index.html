@@ -61,9 +61,25 @@ header,#home{--hb:light-dark(#a9bbe1,#2b3663);--hi:light-dark(#1f2a52,#dde2f3);-
 .tabs button[aria-pressed=true]{background:light-dark(#f2b3a0,#8a4a3c);color:light-dark(#3a1a10,#fbe4dc)}
 </style>
 <style>
-#home{min-height:100%;padding:clamp(28px,6vw,72px) max(4vw,16px) 48px}
+#home{min-height:100%;padding:clamp(28px,5vw,64px) max(4vw,16px) 48px;position:relative;overflow:hidden;background:linear-gradient(165deg,light-dark(#bccbec,#2f3b6b) 0%,light-dark(#a9bbe1,#2b3663) 55%,light-dark(#97acdb,#252f58) 100%)}
+#home::before{content:"";position:absolute;width:min(70vw,620px);aspect-ratio:1;right:-12%;top:-28%;border-radius:50%;background:radial-gradient(circle,light-dark(#ffd8c4,#6b3d3a) 0%,light-dark(rgba(255,190,160,.55),rgba(120,70,70,.35)) 45%,transparent 70%);pointer-events:none}
+#home .in2{position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hfig{margin:0;position:relative;padding:22px 10px}
+.hfig .frame{border-radius:22px;overflow:hidden;transform:rotate(-2deg);box-shadow:0 18px 40px light-dark(rgba(31,42,82,.28),rgba(0,0,0,.5)),0 0 0 6px light-dark(#fff,#3a4675)}
+.hfig .frame svg{display:block;width:100%;height:auto}
+.hchip{position:absolute;background:light-dark(#fff,#36416f);color:var(--hi);border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;line-height:1.2;box-shadow:0 8px 20px rgba(31,42,82,.22);animation:fl 5s ease-in-out infinite}
+.hchip .bi{color:var(--hs);opacity:1;font-weight:700}
+.hchip.c1{left:42%;top:-2%}.hchip.c2{right:-6px;top:42%;animation-delay:-1.6s}.hchip.c3{right:24%;bottom:-2%;animation-delay:-3.2s}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#enter{box-shadow:0 10px 24px rgba(180,70,40,.35);display:inline-flex;align-items:center;gap:14px;transition:transform .15s}
+#enter:hover{transform:translateY(-2px)}
+#enter svg{width:34px;height:18px;flex:none}
+.mod{box-shadow:0 6px 16px rgba(31,42,82,.14);transition:transform .15s,box-shadow .15s}
+.mod:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(31,42,82,.24)}
 #home .in2{max-width:1240px;margin:auto}
-#tag{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(32px,5.6vw,56px);line-height:1.08;margin:0;max-width:22ch}
+#tag{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(26px,4.5vw,45px);line-height:1.1;margin:0;max-width:22ch}
 #tag span{display:block}
 #tag span+span{color:var(--hs);margin-top:.25em}
 #home .ctl{justify-content:flex-start;margin-top:32px;gap:14px 22px}
@@ -81,12 +97,14 @@ header,#home{--hb:light-dark(#a9bbe1,#2b3663);--hi:light-dark(#1f2a52,#dde2f3);-
 </style>
 <section id="home">
   <div class="in2">
+    <div class="hero"><div>
     <h1 id="tag"><span>Associe tes gestes du quotidien à ton vocabulaire</span><span>Associate your daily actions with your vocabulary</span></h1>
     <div class="ctl">
       <div class="dd"><span class="ddlab" id="ddal">Ma langue</span><button type="button" class="ddb" id="dda" data-dd="a" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddl" id="ddla" role="listbox" hidden></div></div>
       <div class="dd"><span class="ddlab" id="ddtl">Langue à apprendre</span><button type="button" class="ddb" id="ddt" data-dd="tg" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddl" id="ddlt" role="listbox" hidden></div></div>
     </div>
     <button type="button" id="enter" data-enter="1">Entrer dans la chambre</button>
+    </div><figure class="hfig" id="hfig" aria-hidden="true"></figure></div>
     <div class="mods" id="mods"></div>
   </div>
 </section>
@@ -95,7 +113,9 @@ header,#home{--hb:light-dark(#a9bbe1,#2b3663);--hi:light-dark(#1f2a52,#dde2f3);-
   <div class="top">
     <div><h1 id="t1">Le lever</h1><div id="t2">Getting up</div></div>
     <div class="ctl">
+      <button id="mineb" class="ghost" type="button" data-mine="1">Mes mots</button>
       <button id="homeb" class="ghost" type="button" data-home="1">Accueil</button>
+      <input type="file" id="impf" accept=".txt,.tsv,text/plain" hidden>
     </div>
   </div>
   <div class="tabs" id="tabs" role="group" aria-label="Séquences"></div>
@@ -216,8 +236,8 @@ h3 .bi,h2 .bi{font-family:Nunito,sans-serif;font-size:14px}
         </g>
 
         <g class="obj" data-k="miroir" tabindex="0" role="button">
-          <ellipse cx="302" cy="152" rx="24" ry="48" fill="url(#glass)" stroke="#c8a35a" stroke-width="5"/>
-          <path d="M290 125 L300 112 M288 140 L305 118" stroke="#fff" stroke-width="3" opacity=".8"/>
+          <ellipse cx="337" cy="152" rx="24" ry="48" fill="url(#glass)" stroke="#c8a35a" stroke-width="5"/>
+          <path d="M325 125 L335 112 M323 140 L340 118" stroke="#fff" stroke-width="3" opacity=".8"/>
         </g>
 
         <g class="obj" data-k="fenetre" tabindex="0" role="button">
@@ -332,7 +352,7 @@ const O={
  rideaux:{w:{fr:'les rideaux',en:'the curtains',de:'die Vorhänge',es:'las cortinas',sv:'gardinerna'},x:520,y:32},
  fenetre:{w:{fr:'la fenêtre',en:'the window',de:'das Fenster',es:'la ventana',sv:'fönstret'},x:520,y:100},
  armoire:{w:{fr:"l'armoire",en:'the wardrobe',de:'der Kleiderschrank',es:'el armario',sv:'garderoben'},x:95,y:74},
- miroir:{w:{fr:'le miroir',en:'the mirror',de:'der Spiegel',es:'el espejo',sv:'spegeln'},x:302,y:92},
+ miroir:{w:{fr:'le miroir',en:'the mirror',de:'der Spiegel',es:'el espejo',sv:'spegeln'},x:337,y:92},
  porte:{w:{fr:'la porte',en:'the door',de:'die Tür',es:'la puerta',sv:'dörren'},x:232,y:122},
  chaussettes:{w:{fr:'les chaussettes',en:'the socks',de:'die Socken',es:'los calcetines',sv:'strumporna'},x:582,y:512},
  moi:{w:{fr:'le pyjama',en:'the pyjamas',de:'der Schlafanzug',es:'el pijama',sv:'pyjamasen'},x:410,y:168}
@@ -453,7 +473,7 @@ const kidsOf=p=>[...((N[p]&&N[p].kids)||[]),...MINE.filter(m=>m.p===p).sort((a,b
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let saved={};try{saved=JSON.parse(localStorage.getItem('lever')||'{}')}catch(e){}
-const state={pl:saved.pl||null,sel:saved.sel||{},quiz:null,a:saved.a||'fr',tg:saved.tg||'en',aFirst:saved.aFirst!=null?saved.aFirst:saved.frFirst!==false,lab:saved.lab!==false,seq:0,step:5,view:'step',obj:null};
+const state={pl:saved.pl||null,sel:saved.sel||{},quiz:null,a:saved.a||'fr',tg:saved.tg||'en',aFirst:true,lab:saved.lab!==false,seq:0,step:5,view:'step',obj:null};
 const save=()=>{try{localStorage.setItem('lever',JSON.stringify({pl:state.pl,a:state.a,tg:state.tg,aFirst:state.aFirst,lab:state.lab,sel:state.sel}))}catch(e){}};
 if(state.tg===state.a)state.tg=state.a==='en'?'fr':'en';
 const L1=()=>state.aFirst?state.a:state.tg, L2=()=>state.aFirst?state.tg:state.a;
@@ -551,6 +571,19 @@ const U={
  fliplist:w('Inverser la liste','Swap the list','Liste umdrehen','Invertir la lista','Vänd listan'),
  closew:w('Fermer cette fenêtre','Close this window','Dieses Fenster schließen','Cerrar esta ventana','Stäng det här fönstret'),
  restore:w('Rouvrir les fenêtres','Reopen the windows','Fenster wieder öffnen','Volver a abrir las ventanas','Öppna fönstren igen'),
+ mywords:w('Mes mots','My words','Meine Wörter','Mis palabras','Mina ord'),
+ mineintro:w('Les mots que tu as ajoutés, en plus de ceux déjà prévus dans les objets.','The words you added, on top of those already in the objects.','Die Wörter, die du hinzugefügt hast, zusätzlich zu den vorhandenen.','Las palabras que has añadido, además de las que ya había en los objetos.','Orden du har lagt till, utöver dem som redan fanns i föremålen.'),
+ nomine:w("Tu n'as encore ajouté aucun mot.","You haven't added any words yet.",'Du hast noch keine Wörter hinzugefügt.','Todavía no has añadido ninguna palabra.','Du har inte lagt till några ord än.'),
+ exp:w('Exporter mes mots','Export my words','Meine Wörter exportieren','Exportar mis palabras','Exportera mina ord'),
+ imp:w('Importer un fichier','Import a file','Datei importieren','Importar un archivo','Importera en fil'),
+ imported:w('{a} mots importés.','{a} words imported.','{a} Wörter importiert.','{a} palabras importadas.','{a} ord importerade.'),
+ expfail:w("Le téléchargement n'a pas abouti.",'The download did not go through.','Der Download hat nicht geklappt.','La descarga no se ha completado.','Nedladdningen gick inte igenom.'),
+ filetitle:w('Fichier texte','Text file','Textdatei','Archivo de texto','Textfil'),
+ auto:w('Enregistrer automatiquement dans un fichier','Save automatically to a file','Automatisch in eine Datei speichern','Guardar automáticamente en un archivo','Spara automatiskt i en fil'),
+ autoon:w('Enregistrement automatique : {x}','Saving automatically: {x}','Automatisches Speichern: {x}','Guardado automático: {x}','Sparar automatiskt: {x}'),
+ autoresume:w("Reprendre l'enregistrement dans {x}",'Resume saving to {x}','Speichern in {x} fortsetzen','Reanudar el guardado en {x}','Fortsätt spara i {x}'),
+ autostop:w("Arrêter l'enregistrement automatique",'Stop saving automatically','Automatisches Speichern beenden','Detener el guardado automático','Sluta spara automatiskt'),
+ autono:w("L'enregistrement automatique fonctionne avec Chrome ou Edge sur ordinateur, sur la version GitHub du site.",'Automatic saving works in Chrome or Edge on a computer, on the GitHub version of the site.','Automatisches Speichern funktioniert mit Chrome oder Edge am Computer, in der GitHub-Version der Website.','El guardado automático funciona con Chrome o Edge en ordenador, en la versión de GitHub del sitio.','Automatisk sparning fungerar i Chrome eller Edge på dator, i GitHub-versionen av webbplatsen.'),
  totr:w('à traduire','to translate','zu übersetzen','por traducir','att översätta')
 };
 const f=(s,v)=>s.replace(/\{(\w)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
@@ -560,7 +593,7 @@ const bi=(k,v)=>`${esc(tr(k,L1(),v))}<span class="bi">${esc(tr(k,L2(),v))}</span
 const two=(k,v)=>tr(k,L1(),v)+' · '+tr(k,L2(),v);
 const wl=(n,l)=>n.w[l]||U.totr[l];
 function sayBtns(txt){
-  return [L1(),L2()].filter(l=>txt[l]).map(l=>{const o=l===state.a?state.tg:state.a;return `<button type="button" data-say="${l}" data-txt="${esc(txt[l])}">${esc(tr('listen',l,{x:LN[l][l]}))}<span class="bi">${esc(tr('listen',o,{x:LN[o][l]}))}</span></button>`}).join('');
+  return [state.tg].filter(l=>txt[l]).map(l=>{const o=l===state.a?state.tg:state.a;return `<button type="button" data-say="${l}" data-txt="${esc(txt[l])}">${esc(tr('listen',l,{x:LN[l][l]}))}<span class="bi">${esc(tr('listen',o,{x:LN[o][l]}))}</span></button>`}).join('');
 }
 function mark(keys){
   document.querySelectorAll('.obj').forEach(g=>g.classList.toggle('on',keys.includes(g.dataset.k)));
@@ -575,7 +608,7 @@ function header(){
   $('ddla').innerHTML=opts('a',state.tg);$('ddlt').innerHTML=opts('tg',state.a);
   $('ddal').innerHTML=bi('mylang');$('ddtl').innerHTML=bi('learn');
   document.documentElement.lang=L1();
-  $('homeb').innerHTML=bi('home');
+  $('homeb').innerHTML=bi('home');$('mineb').innerHTML=bi('mywords');
   document.querySelectorAll('.wx').forEach(b=>{b.setAttribute('aria-label',two('closew'));b.title=two('closew')});
   $('restore').setAttribute('aria-label',two('restore'));$('restore').title=two('restore');
   $('playall').innerHTML=bi(PLAY.on?'stop':'playall');
@@ -594,6 +627,7 @@ function steps(){
 }
 function pane(){
   const p=$('pane');
+  if(state.view==='mine'){minePane(p);return}
   if(state.view==='quizset'||state.view==='quiz'){quizPane(p);return}
   if(state.view==='exit'){
     mark(['porte']);
@@ -618,7 +652,7 @@ function pane(){
       const id=segs[segs.length-1];
       const s=l=>{let o=!n.mine&&IND[id]?IND[id][l]:n.w[l];if(!o)return'';if(n.mine&&l==='de')o=o.replace(/^der /,'den ');return act[l]+' '+o+'.'};
       const t=w(s('fr'),s('en'),s('de'),s('es'),s('sv'));
-      phr=`<div class="phrase"><div class="p1">${esc(t[L1()]||U.totr[L1()])}</div><div class="p2">${esc(t[L2()]||U.totr[L2()])}</div><div class="say">${sayBtns(t)}<button type="button" data-swap="1">${bi('swap')}</button></div></div>`;
+      phr=`<div class="phrase"><div class="p1">${esc(t[L1()]||U.totr[L1()])}</div><div class="p2">${esc(t[L2()]||U.totr[L2()])}</div><div class="say">${sayBtns(t)}</div></div>`;
     }
     const ph=l=>IN[L1()]+LN[L1()][l]+' · '+IN[L2()]+LN[L2()][l];
     p.innerHTML=`<div class="phead"><nav class="crumb" aria-label="Chemin">${crumb}</nav><button type="button" class="xb" data-close="1">${bi('close')}</button></div>
@@ -719,8 +753,9 @@ function homeView(){
   $('tag').innerHTML=`<span>${esc(U.tagline[a])}</span><span>${esc(U.tagline[t])}</span>`;
   const hb=k=>`${esc(U[k][a])}<span class="bi">${esc(U[k][t])}</span>`;
   $('ddal').innerHTML=hb('mylang');$('ddtl').innerHTML=hb('learn');
-  $('enter').innerHTML=hb('enter');
+  $('enter').innerHTML='<span>'+hb('enter')+'</span><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M3 9H29M21 2L30 9L21 16" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   if(!pic){const sv=document.querySelector('#scene svg');if(sv){const c=sv.cloneNode(true);c.removeAttribute('role');c.setAttribute('aria-hidden','true');c.querySelectorAll('[tabindex],[id]').forEach(e=>{e.removeAttribute('tabindex');if(!e.closest('defs'))e.removeAttribute('id')});c.querySelectorAll('text').forEach(e=>e.remove());c.querySelectorAll('.obj').forEach(e=>{e.removeAttribute('class');e.removeAttribute('data-k');e.removeAttribute('role');e.removeAttribute('aria-label')});pic=c.outerHTML}}
+  $('hfig').innerHTML=`<div class="frame">${pic}</div>`+[['rideaux','c1'],['reveil','c2'],['couette','c3']].map(([k,c])=>`<span class="hchip ${c}">${esc(O[k].w[a])}<span class="bi">${esc(O[k].w[t])}</span></span>`).join('');
   $('mods').innerHTML=MODS.map(m=>`<button type="button" class="mod" ${m.on?'data-enter="1"':'disabled'}><div class="pic">${m.on?pic:esc(U.soon[a])+' · '+esc(U.soon[t])}</div><div class="tx">${esc(cap(m.w[a]))}<span class="bi">${esc(cap(m.w[t]))}</span></div></button>`).join('');
 }
 function route(){
@@ -773,8 +808,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function stopPlay(){if(!PLAY.on)return;PLAY.on=false;PLAY.run++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('#steps li.play').forEach(l=>l.classList.remove('play'));header()}
 async function playAll(){
   const run=++PLAY.run;PLAY.on=true;$('nextpage').classList.remove('glow');
-  const a=[state.a,state.tg].includes(state.pl)?state.pl:state.tg;
-  state.aFirst=(a===state.a);save();render();
+  const a=state.tg;render();
   const sq=S[state.seq];
   try{
     for(let i=0;i<sq.s.length;i++){
@@ -794,6 +828,75 @@ document.addEventListener('click',e=>{
   if(PLAY.on&&e.target.closest('[data-step],[data-seq],[data-home],.obj'))stopPlay();
 });
 window.addEventListener('hashchange',stopPlay);
+const LANGS=['fr','en','de','es','sv'];
+const clean=v=>String(v||'').replace(/[\t\r\n]+/g,' ').trim();
+function exportText(){
+  const d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const rows=MINE.slice().sort((a,b)=>a.p.localeCompare(b.p)||a.t-b.t).map(m=>[m.id,m.p,m.fr,...LANGS.slice(1).map(l=>(m.tr||{})[l])].map(clean).join('\t'));
+  return ['# Mots ajoutés / Added words – '+ds,'# id\templacement\t'+LANGS.join('\t'),...rows].join('\n')+'\n';
+}
+let DLP=null;
+async function exportWords(){
+  const txt=exportText(),fn='mes-mots.txt';
+  try{if(!DLP&&window.claude&&window.claude.use)DLP=window.claude.use('downloads');const d=DLP?await DLP:null;if(d){await d.save({filename:fn,data:txt});return}}catch(e){if(e&&e.code&&e.code!=='unavailable'){toast('expfail','fr');return}}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('expfail','fr')}
+}
+function importText(txt){
+  let n=0;
+  txt.split(/\r?\n/).forEach(line=>{
+    if(!line.trim()||line.startsWith('#'))return;
+    const c=line.split('\t');if(c.length<3)return;
+    const id=clean(c[0])||uid(),p=clean(c[1]),fr=clean(c[2]),tr={};
+    LANGS.slice(1).forEach((l,i)=>{const v=clean(c[3+i]);if(v)tr[l]=v});
+    if(!p||!(fr||Object.keys(tr).length))return;
+    let m=MINE.find(x=>x.id===id)||MINE.find(x=>x.p===p&&fr&&x.fr===fr);
+    if(m){m.fr=fr||m.fr;m.tr=Object.assign({},m.tr,tr)}else{m={id,p,fr,tr,t:Date.now()+n};MINE.push(m)}
+    if(db)db.doc('mots/'+m.id).set(m).catch(()=>{});n++;
+  });
+  keepLocal();writeAuto();
+  const h=$('hint');if(h){h.innerHTML=bi('imported',{a:n});h.style.color='var(--acc)';setTimeout(()=>{h.style.color='';h.innerHTML=bi('hint')},5000)}
+  pane();
+}
+const FSOK=typeof window.showSaveFilePicker==='function'&&(()=>{try{return window.top===window.self}catch(e){return false}})();
+const AUTO={h:null,ok:false};
+function idb(mode,fn){return new Promise((res,rej)=>{try{const r=indexedDB.open('wordstorage',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+if(FSOK)idb('readonly',st=>st.get('file')).then(h=>{if(h){AUTO.h=h;if(state.view==='mine')pane()}}).catch(()=>{});
+async function writeAuto(){
+  if(!AUTO.h||!AUTO.ok)return;
+  try{const w=await AUTO.h.createWritable();await w.write(exportText());await w.close()}catch(e){AUTO.ok=false;if(state.view==='mine')pane()}
+}
+async function startAuto(){
+  try{const h=await window.showSaveFilePicker({suggestedName:'mes-mots.txt',types:[{description:'Texte',accept:{'text/plain':['.txt']}}]});AUTO.h=h;AUTO.ok=true;idb('readwrite',st=>st.put(h,'file')).catch(()=>{});await writeAuto()}catch(e){}
+  pane();
+}
+async function resumeAuto(){
+  try{if(await AUTO.h.requestPermission({mode:'readwrite'})==='granted'){AUTO.ok=true;await writeAuto()}}catch(e){}
+  pane();
+}
+function stopAuto(){AUTO.h=null;AUTO.ok=false;idb('readwrite',st=>st.delete('file')).catch(()=>{});pane()}
+function minePane(p){
+  mark([]);
+  const list=MINE.slice().sort((a,b)=>a.p.localeCompare(b.p)||a.t-b.t);
+  const where=m=>m.p.split('/').map((x,i,a)=>{const n=node(a.slice(0,i+1).join('/'));return n?wl(n,L1()):''}).join(' › ');
+  const nm=AUTO.h?AUTO.h.name:'';
+  const auto=!FSOK?`<p class="note">${bi('autono')}</p>`:AUTO.h&&AUTO.ok?`<p class="note">${bi('autoon',{x:nm})}</p><div class="qbar"><button type="button" data-autostop="1">${bi('autostop')}</button></div>`:AUTO.h?`<div class="qbar"><button type="button" class="main" data-autoresume="1">${bi('autoresume',{x:nm})}</button><button type="button" data-autostop="1">${bi('autostop')}</button></div>`:`<div class="qbar"><button type="button" data-auto="1">${bi('auto')}</button></div>`;
+  p.innerHTML=`<div class="phead"><div class="w1" style="flex:1">${bi('mywords')}</div><button type="button" class="xb" data-back="1">${bi('close')}</button></div>
+  <p class="note">${bi('mineintro')}</p>
+  ${list.length?`<div class="kids list">${list.map(m=>{const n=node(m.p+'/u:'+m.id);if(!n)return'';return `<button type="button" class="mine" data-obj="${esc(m.p+'/u:'+m.id)}">${esc(wl(n,L1()))}<small>${esc(wl(n,L2()))} · ${esc(where(m))}</small></button>`}).join('')}</div>`:`<p>${bi('nomine')}</p>`}
+  <h3>${bi('filetitle')}</h3>
+  <div class="qbar"><button type="button" class="main" data-exp="1" ${list.length?'':'disabled'}>${bi('exp')}</button><button type="button" data-imp="1">${bi('imp')}</button></div>
+  ${auto}`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mine],[data-exp],[data-imp],[data-auto],[data-autoresume],[data-autostop]');if(!b)return;
+  if(b.dataset.mine){if(HIDE.pane){HIDE.pane=false;applyHide()}stopPlay();state.view='mine';steps();pane();if(window.innerWidth<860)$('panec').scrollIntoView({block:'nearest'})}
+  else if(b.dataset.exp)exportWords();
+  else if(b.dataset.imp)$('impf').click();
+  else if(b.dataset.auto)startAuto();
+  else if(b.dataset.autoresume)resumeAuto();
+  else if(b.dataset.autostop)stopAuto();
+});
+$('impf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(importText).catch(()=>{});e.target.value=''});
 let DICT=null,dictBusy=false;
 async function loadDict(){
   if(!isFrEn()||DICT||dictBusy)return;dictBusy=true;
@@ -828,17 +931,16 @@ document.querySelectorAll('.obj').forEach(g=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.say){const l=b.dataset.say,t=b.dataset.txt;state.pl=l;save();if(l!==L1()){state.aFirst=(l===state.a);save();render()}speak(t,l)}
+  if(b.dataset.say){speak(b.dataset.txt,b.dataset.say)}
   else if(b.dataset.seq){state.seq=+b.dataset.seq;state.step=0;state.view='step';render()}
   else if(b.dataset.step){goStep(+b.dataset.step)}
   else if(b.dataset.obj){openObj(b.dataset.obj)}
   else if(b.dataset.go){const [q,s]=b.dataset.go.split('-').map(Number);state.seq=q;state.step=s;state.view='step';render()}
-  else if(b.dataset.swap){state.aFirst=!state.aFirst;save();render()}
   else if(b.dataset.exit){state.view='exit';steps();pane()}
   else if(b.dataset.back){state.view='step';steps();pane()}
 });
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function putWord(m){if(db){db.doc('mots/'+m.id).set(m).catch(()=>{})}else keepLocal()}
+function putWord(m){if(db){db.doc('mots/'+m.id).set(m).catch(()=>{})}else keepLocal();writeAuto()}
 document.addEventListener('submit',e=>{
   const f=e.target.closest('form.add');if(!f)return;e.preventDefault();
   if(f.dataset.add){
@@ -856,7 +958,7 @@ document.addEventListener('click',e=>{
   const path=b.dataset.del,id=path.split('/').pop().slice(2);
   const gone=MINE.filter(m=>m.id===id||m.p===path||m.p.startsWith(path+'/'));
   MINE=MINE.filter(m=>!gone.includes(m));
-  if(db)gone.forEach(m=>db.doc('mots/'+m.id).delete().catch(()=>{}));else keepLocal();
+  if(db)gone.forEach(m=>db.doc('mots/'+m.id).delete().catch(()=>{}));else keepLocal();writeAuto();
   state.obj=path.split('/').slice(0,-1).join('/');pane();
 });
 (async()=>{
@@ -866,7 +968,7 @@ document.addEventListener('click',e=>{
     db=d;
     db.collection('mots').onSnapshot(s=>{
       if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
-      MINE=s.docs.map(x=>Object.assign({},x.data()));
+      MINE=s.docs.map(x=>Object.assign({},x.data()));writeAuto();if(state.view==='mine'&&!document.activeElement.closest('#pane form'))pane();
       const f=document.activeElement&&document.activeElement.closest('#pane form');
       if(state.view==='obj'&&!f)pane();
     },()=>{});
@@ -879,7 +981,6 @@ document.addEventListener('click',e=>{
   if(!t){closeDD();return}
   if(t.dataset.dd){const l=$(t.dataset.dd==='a'?'ddla':'ddlt'),open=l.hidden;closeDD();if(open){l.hidden=false;t.setAttribute('aria-expanded','true');const s=l.querySelector('[aria-selected=true]');if(s)s.focus()}}
   else if(t.dataset.pick){state[t.dataset.pick]=t.dataset.v;state.pl=null;if(t.dataset.pick==='a')state.aFirst=true;closeDD();save();render();$(t.dataset.pick==='a'?'dda':'ddt').focus()}
-  else if(t.dataset.first){state.aFirst=t.dataset.first===state.a;save();render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDD()});
 $('prev').addEventListener('click',()=>goStep(state.step-1));
